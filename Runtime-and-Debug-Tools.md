@@ -258,6 +258,12 @@ The Runtime gRPC server binds to `0.0.0.0` by default, which makes it reachable 
 
 ---
 
+## Runtime Access in AI Sessions
+
+AI debug sessions use the same runtime infrastructure via the `serp_runtime_call` and `serp_runtime_listMethods` MCP tools. This enables automated investigation on a live system: the AI lists available methods, calls them, observes results, forms a hypothesis, and iterates — without human relay between each step. See [AI-Driven Development](AI-Driven-Development) for the full debug workflow.
+
+---
+
 ## See Also
 
 - [Transports](Transports) — production transport backends (separate from the debug adapters)

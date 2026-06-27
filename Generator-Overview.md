@@ -55,6 +55,10 @@ serpgen generate-deployments -w specs/serp.sidl -d multiprocess_dbus
 
 Regenerates only the specified deployment (process `main.cpp` files, `CMakeLists.txt`, and lifecycle configs) without touching interface or service generated code. Useful when you have changed only the deployment spec.
 
+## What serpgen Covers So You Don't Have To
+
+The generator takes responsibility for everything that can be derived from specs: transport adapters, proxy/stub classes, process entry points, CMake wiring, service registration, and lifecycle configs. This leaves only business logic — the high-variability, spec-resistant part — for humans and AI to implement. AI sessions operate exclusively in this space, in bounded impl files, with clear interface contracts to work from. See [AI-Driven Development](AI-Driven-Development).
+
 ## What serpgen Generates
 
 ### Interface and Service Code

@@ -244,6 +244,14 @@ int main(int argc, char** argv) {
 
 ---
 
+## Logging as AI Infrastructure
+
+SERP logs all inter-service communication and lifecycle events at the framework level — not as application code added by developers. Because the format is uniform across the entire system, AI can analyze logs without deployment-specific parsing logic. A debug session can reconstruct the full call chain, identify where a sequence broke, and correlate lifecycle transitions with behavior anomalies — all from structured output the framework produces automatically.
+
+See [AI-Driven Development](AI-Driven-Development) for how this fits into the debug workflow.
+
+---
+
 ## See Also
 
 - [Services and Lifecycle](Services-and-Lifecycle) — thread model that determines thread names in logs

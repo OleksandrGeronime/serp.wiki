@@ -47,6 +47,7 @@
 
 **Development Process**
 - [[Spec-First Workflow|Spec-First-Workflow]]
+- [[AI-Driven Development|AI-Driven-Development]]
 
 **Examples**
 - [[serp-demo]]
