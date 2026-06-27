@@ -13,6 +13,7 @@
 - [[Notifications]]
 - [[Timers & Watchdog|Timers-and-Watchdog]]
 - [[Promises & Async|Promises-and-Async]]
+- [[Streams]]
 - [[Commands]]
 
 **Framework Advanced**
