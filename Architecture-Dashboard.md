@@ -4,6 +4,8 @@ The Architecture Dashboard is an interactive live view of the active deployment.
 
 ---
 
+![Architecture Dashboard](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-dashboard.png)
+
 ## Opening the Dashboard
 
 Use any of the following:

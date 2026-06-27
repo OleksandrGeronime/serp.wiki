@@ -1,5 +1,7 @@
 # SERP VS Code Plugin — Overview
 
+<img src="https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/plugin-logo.png" width="72"/>
+
 The SERP VS Code extension brings the full SERP development workflow into the editor. It provides an architecture explorer, live deployment control, an interactive runtime inspector, and role-scoped AI sessions — all tightly integrated with your SERP workspace.
 
 ---

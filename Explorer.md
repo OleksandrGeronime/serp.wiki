@@ -4,6 +4,8 @@ The Explorer panel is the primary navigation surface for a SERP project. It pres
 
 ---
 
+![Explorer](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-explorer.png)
+
 ## Opening the Explorer
 
 The Explorer appears automatically in the VS Code activity bar when a SERP workspace is open (detected by `specs/serp.sidl`). Click the SERP icon in the activity bar to reveal it.

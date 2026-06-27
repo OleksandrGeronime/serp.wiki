@@ -4,6 +4,8 @@ The Runtime Inspector lets you call methods, read and watch properties, and subs
 
 ---
 
+![Runtime Inspector](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-runtime-inspector.png)
+
 ## Prerequisites
 
 The Runtime Inspector requires a process that was built with the runtime debug backend enabled. Not all build profiles enable it.

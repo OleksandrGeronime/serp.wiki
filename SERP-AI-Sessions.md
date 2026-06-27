@@ -4,6 +4,8 @@ SERP AI Sessions integrate Claude Code into the development workflow with role-b
 
 ---
 
+![SERP AI Sessions](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-ai.png)
+
 ## Concept
 
 A session ties together three things:
