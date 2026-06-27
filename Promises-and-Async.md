@@ -218,6 +218,6 @@ loadConfig()
 
 ## See Also
 
-- [Methods](Methods.md) — `serp::Call` and `serp::Response` in practice
-- [Timers and Watchdog](Timers-and-Watchdog.md) — combining timers with promises for timeouts
-- [Services and Lifecycle](Services-and-Lifecycle.md) — EventLoop and thread delivery guarantees
+- [Methods](Methods) — `serp::Call` and `serp::Response` in practice
+- [Timers and Watchdog](Timers-and-Watchdog) — combining timers with promises for timeouts
+- [Services and Lifecycle](Services-and-Lifecycle) — EventLoop and thread delivery guarantees

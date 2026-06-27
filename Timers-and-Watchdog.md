@@ -179,5 +179,5 @@ The `Serp::command` library's `CommandProcessor` uses `serp::Watchdog` internall
 
 ## See Also
 
-- [Services and Lifecycle](Services-and-Lifecycle.md) — EventLoop and thread model
-- [Promises and Async](Promises-and-Async.md) — combining timers with async operations for graceful timeouts
+- [Services and Lifecycle](Services-and-Lifecycle) — EventLoop and thread model
+- [Promises and Async](Promises-and-Async) — combining timers with async operations for graceful timeouts

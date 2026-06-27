@@ -162,6 +162,6 @@ The generator derives the argument types from the IDL broadcast declaration. Sub
 
 ## See Also
 
-- [Properties](Properties.md) — persistent typed state with change notification
-- [Methods](Methods.md) — typed inter-service calls
-- [Services and Lifecycle](Services-and-Lifecycle.md) — EventLoop threading model
+- [Properties](Properties) — persistent typed state with change notification
+- [Methods](Methods) — typed inter-service calls
+- [Services and Lifecycle](Services-and-Lifecycle) — EventLoop threading model

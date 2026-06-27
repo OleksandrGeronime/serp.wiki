@@ -166,7 +166,7 @@ The code generator derives this file from the SerpIDL composition definition. Ma
 
 ## See Also
 
-- [Methods](Methods.md) — typed inter-service calls
-- [Properties](Properties.md) — shared typed state with change notification
-- [Notifications](Notifications.md) — one-shot event broadcasts
-- [Timers and Watchdog](Timers-and-Watchdog.md) — scheduled and safety callbacks
+- [Methods](Methods) — typed inter-service calls
+- [Properties](Properties) — shared typed state with change notification
+- [Notifications](Notifications) — one-shot event broadcasts
+- [Timers and Watchdog](Timers-and-Watchdog) — scheduled and safety callbacks

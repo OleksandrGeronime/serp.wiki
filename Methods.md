@@ -181,7 +181,7 @@ Serialization is generated from the SerpIDL type definitions. No manual marshali
 
 ## See Also
 
-- [Services and Lifecycle](Services-and-Lifecycle.md) — EventLoop binding and thread safety
-- [Properties](Properties.md) — typed shared state
-- [Notifications](Notifications.md) — broadcast events
-- [Promises and Async](Promises-and-Async.md) — async result chaining
+- [Services and Lifecycle](Services-and-Lifecycle) — EventLoop binding and thread safety
+- [Properties](Properties) — typed shared state
+- [Notifications](Notifications) — broadcast events
+- [Promises and Async](Promises-and-Async) — async result chaining

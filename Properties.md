@@ -151,6 +151,6 @@ When a service is hosted remotely, the proxy object exposes the same `serp::Prop
 
 ## See Also
 
-- [Services and Lifecycle](Services-and-Lifecycle.md) — EventLoop binding and thread safety
-- [Notifications](Notifications.md) — one-shot event broadcasts
-- [Methods](Methods.md) — typed inter-service calls
+- [Services and Lifecycle](Services-and-Lifecycle) — EventLoop binding and thread safety
+- [Notifications](Notifications) — one-shot event broadcasts
+- [Methods](Methods) — typed inter-service calls
