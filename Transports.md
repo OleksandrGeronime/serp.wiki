@@ -148,6 +148,27 @@ The inprocess transport requires no additional link targets — it is part of th
 
 ---
 
+## Custom Transport Backends
+
+The three built-in backends (inprocess, DBus, gRPC) are implemented as serpgen **IPC plugins**. You can add your own transport by writing a plugin that registers under a custom name:
+
+```python
+# my_transport_plugin.py
+PLUGIN_NAME = "my_transport"
+PLUGIN_API_VERSION = 1
+
+def register(registry):
+    registry.register_ipc("my_transport", generate)
+
+def generate(ir, output_dir):
+    # generate adapter/proxy C++ from IR
+    ...
+```
+
+Once registered, the plugin name can be used as a transport value in deployment specs just like `inprocess`, `dbus`, or `grpc`. See [Generator Overview](Generator-Overview) for details on the plugin system.
+
+---
+
 ## See Also
 
 - [Quick Start](Quick-Start) — getting inprocess transport running
