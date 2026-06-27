@@ -1,6 +1,4 @@
-# AI-Driven Development
-
-SERP is designed from the ground up so that AI can participate in every phase of building a large distributed system — not as a code autocomplete, but as an active collaborator that works on bounded, well-defined problems with hard constraints on what it can touch.
+The challenge with AI in large systems is scope. Unbounded tasks produce unpredictable results. SERP solves this structurally — framework, generator, and tooling together reduce every AI task to a bounded implementation problem with clear contracts and hard scope limits.
 
 ---
 
