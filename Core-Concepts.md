@@ -33,15 +33,15 @@ Each SERP service:
 Cross-service calls are typed method invocations on interface pointers. There are no global variables, no shared queues, and no direct thread handoffs between services. The framework enforces this boundary at the generated code level.
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  Service A (EventLoop A)        Service B (EventLoop B) │
-│                                                         │
-│  IBar* bar_;  ─────────────────►  BarBase (dispatch)   │
-│                                        │                │
-│  bar_->doSomething(x, cb)              ▼                │
-│                                   BarImpl::doSomething  │
-│                                   (your code)           │
-└─────────────────────────────────────────────────────────┘
+┌───────────────────────────┐     ┌───────────────────────────┐
+│  Service A (EventLoop A)  │     │  Service B (EventLoop B)  │
+│                           │     │                           │
+│  IBar* bar_;              │────►│  BarBase (dispatch)       │
+│                           │     │          │                │
+│  bar_->doSomething(x, cb) │     │          ▼                │
+│                           │     │  BarImpl::doSomething     │
+│                           │     │  (your code)              │
+└───────────────────────────┘     └───────────────────────────┘
 ```
 
 The event loop guarantees that a service's methods execute one at a time. You do not need locks inside a service implementation.
