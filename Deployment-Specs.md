@@ -11,7 +11,7 @@ deployment:
     major: 1
     minor: 0
   mode: multiprocess   # monolith | multiprocess
-  transport: dbus      # inprocess | dbus | grpc
+  ipc: dbus            # inprocess | dbus | grpc | posix — fallback when SUML arrows have no label
 
 domains:
   service:
@@ -65,15 +65,28 @@ processes:
 | `deployment.name` | Deployment name. Used as the directory name under `gen/deployments/`. |
 | `deployment.version` | Version of this deployment spec. |
 | `deployment.mode` | `monolith` — all services in one process; `multiprocess` — services split across separate processes. |
-| `deployment.transport` | IPC backend: `inprocess`, `dbus`, or `grpc`. |
+| `deployment.ipc` | IPC backend fallback: `inprocess`, `dbus`, `grpc`, or `posix`. Per-connection transport can be set via SUML arrow labels (takes priority). |
 
 ### Mode and Transport
 
-| Mode | Transport | Description |
+| Mode | IPC | Description |
 |---|---|---|
 | `monolith` | `inprocess` | All services share a single process and communicate via direct `shared_ptr` calls. No IPC overhead. |
 | `multiprocess` | `dbus` | Each process group runs independently; DBus carries inter-process calls. Linux only. |
 | `multiprocess` | `grpc` | Each process binds to a port; gRPC carries inter-process calls. macOS and Linux. |
+| `multiprocess` | `posix` | Each process binds a POSIX Unix Domain Socket. No external deps. macOS and Linux. |
+| `multiprocess` | mixed | Different connections use different transports — set per-arrow in the SUML diagram. The `ipc:` field is the fallback. |
+
+### Per-Connection Transport (Mixed IPC)
+
+Add a transport label to arrows in the SUML deployment diagram to override the global `ipc:` for that connection:
+
+```plantuml
+ClientApp --> PlatformService : posix
+ClientApp --> CloudService    : grpc
+```
+
+IPC priority: **SUML arrow label** > **`ipc:` fallback** > **SERP053 error**
 
 ## Domains
 

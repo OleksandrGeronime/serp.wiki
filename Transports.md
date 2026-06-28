@@ -16,7 +16,8 @@ specs/serp.sidl (composition: select transport per connection)
          │
          ├──► gen/adapters/inprocess/   direct shared_ptr calls
          ├──► gen/adapters/dbus/        sdbus-c++ adapter + proxy
-         └──► gen/adapters/grpc/        proto stubs + gRPC channel
+         ├──► gen/adapters/grpc/        proto stubs + gRPC channel
+         └──► gen/adapters/posix/       POSIX UDS adapter + proxy
 ```
 
 ---
@@ -66,6 +67,31 @@ Services run in separate processes and communicate over the DBus session or syst
 
 ---
 
+### POSIX (portable multiprocess, no deps)
+
+Services run in separate processes and communicate over POSIX Unix Domain Sockets. No external libraries are required.
+
+| Property | Value |
+|---|---|
+| **Latency** | Low IPC overhead (local socket) |
+| **Serialization** | SERP binary framing |
+| **Process topology** | One or more processes, any layout |
+| **Debugging** | `socat`, `strace` |
+| **CMake target** | `Serp::transport_posix` |
+| **CMake flag** | `SERP_BUILD_TRANSPORT_POSIX=ON` |
+| **Platform** | macOS and Linux |
+| **Requires** | Nothing — POSIX sockets are available on any POSIX OS |
+
+Socket path: `/tmp/serp-<ComponentName>.sock`. Override via `SERP_POSIX_<COMPONENT>_PATH` or `SERP_POSIX_SOCKET_DIR`.
+
+**Use for:**
+- macOS development — zero external dependencies (unlike gRPC)
+- CI and testing — no gRPC or DBus installation required
+- Lightweight embedded Linux deployments without gRPC overhead
+- Mixed deployments alongside gRPC (see Mixed Transport below)
+
+---
+
 ### gRPC (portable multiprocess)
 
 Services run in separate processes and communicate over gRPC channels. SERP generates proto definitions and stub/channel wiring from the SerpIDL spec.
@@ -94,10 +120,11 @@ Services run in separate processes and communicate over gRPC channels. SERP gene
 |---|---|
 | Single binary, all services co-located | inprocess |
 | Linux embedded / production multiprocess | DBus |
-| macOS development with multiprocess topology | gRPC |
-| Cross-platform portable deployment | gRPC |
-| Development / testing (fastest iteration) | inprocess |
-| Mixed: some co-located, some across processes | Per-connection in deployment spec |
+| macOS development, zero external deps | POSIX |
+| macOS development with multiprocess topology | gRPC or POSIX |
+| Cross-platform portable deployment | gRPC or POSIX |
+| Development / testing (fastest iteration) | inprocess or POSIX |
+| Mixed: different IPC per connection in one deployment | SUML arrow labels (see below) |
 
 ---
 
@@ -113,14 +140,45 @@ No changes to service implementation files in `src/`.
 
 ---
 
-## Mixed Deployments
+## Mixed Transport
 
-A single deployment can use different transports for different service connections. For example:
+A single deployment can use different transports for different service-to-service connections. The transport for each connection is specified via arrow labels in the SUML deployment diagram:
 
-- A `SettingsService` and `UIService` run in the same process → `inprocess`
-- A `HardwareAbstractionService` runs in a separate privileged process → `DBus`
+```plantuml
+@startuml multiprocess_mixed
 
-This is declared per-connection in the SerpIDL composition block and reflected in the generated adapter files.
+package client_app {
+  component ClientService <<generated_service>>
+}
+
+package platform_app {
+  component HalService <<generated_service>>
+}
+
+package cloud_app {
+  component CloudService <<generated_service>>
+}
+
+ClientService --> HalService : posix
+ClientService --> CloudService : grpc
+
+@enduml
+```
+
+The `ipc:` field in the `.sidl` deployment config acts as a fallback for any connection without an explicit arrow label. Arrow labels always take priority.
+
+```yaml
+# multiprocess_mixed.sidl
+deployment:
+  mode: multiprocess
+  ipc: posix          # fallback for unlabelled connections
+```
+
+**What the generator produces:**
+- `client_app` starts both a POSIX backend (to serve its own adapters) and creates a gRPC channel for `CloudService` — each connection uses its own transport independently.
+- Each process starts only the backends it needs as a server. A process that only consumes a service via gRPC does not start a gRPC server backend.
+
+**IPC priority:** arrow label > `ipc:` fallback > error (SERP053)
 
 ---
 
@@ -131,7 +189,8 @@ Enable or disable transport backends at configure time:
 ```cmake
 cmake -S . -B build \
     -DSERP_BUILD_TRANSPORT_DBUS=ON \
-    -DSERP_BUILD_TRANSPORT_GRPC=OFF
+    -DSERP_BUILD_TRANSPORT_GRPC=OFF \
+    -DSERP_BUILD_TRANSPORT_POSIX=ON
 ```
 
 Link the transport target in service CMakeLists where needed:
@@ -142,9 +201,14 @@ target_link_libraries(my_service PRIVATE Serp::transport_dbus)
 
 # gRPC transport
 target_link_libraries(my_service PRIVATE Serp::transport_grpc)
+
+# POSIX transport
+target_link_libraries(my_service PRIVATE Serp::transport_posix)
 ```
 
 The inprocess transport requires no additional link targets — it is part of the generated wiring compiled directly into the monolith.
+
+For mixed transport deployments, the generated `CMakeLists.txt` automatically links the correct transport targets per process based on which backends that process needs.
 
 ---
 

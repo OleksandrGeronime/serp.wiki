@@ -1,6 +1,6 @@
 # Deployment Configurations
 
-SERP supports three standard deployment modes. All three use the same service implementations — switching modes is purely a spec change, no service code needs to be modified.
+SERP supports four single-transport deployment modes plus a mixed-transport mode. All use the same service implementations — switching modes is purely a spec change, no service code needs to be modified.
 
 ## Monolith (Inprocess)
 
@@ -67,6 +67,38 @@ deployment:
 - AAOS — DBus is idiomatic on Android Automotive
 - Production Linux where process isolation and restart-on-failure are required
 
+## Multiprocess POSIX (Portable, No Deps)
+
+Services are split into separate processes communicating over POSIX Unix Domain Sockets. Requires no external libraries.
+
+```yaml
+deployment:
+  name: multiprocess_posix
+  mode: multiprocess
+  ipc: posix
+```
+
+**How it works:**
+
+- `serpgen` generates POSIX UDS adapter and proxy classes for every interface that crosses a process boundary.
+- Each process binds a socket at `/tmp/serp-<ComponentName>.sock` (overridable via env).
+- No external libraries required — POSIX sockets are part of any POSIX-compliant OS.
+
+**Characteristics:**
+
+| Property | Value |
+|---|---|
+| Transport | POSIX Unix Domain Sockets |
+| Platform | macOS and Linux |
+| Runtime dependency | None |
+| Process isolation | Full |
+| Supervisor | script (macOS), systemd (Linux) |
+
+**Use for:**
+- macOS development — zero external dependencies unlike gRPC
+- CI/CD without gRPC or DBus setup
+- Lightweight embedded Linux without gRPC overhead
+
 ## Multiprocess gRPC (Portable)
 
 Services are split into separate processes communicating over gRPC.
@@ -108,15 +140,46 @@ processes:
 - Cross-platform portability (same service code runs on macOS and Linux)
 - Systems that integrate with external gRPC services
 
+## Mixed Transport
+
+A single deployment can mix transport backends — different service connections can use different IPC. Transport is selected per-connection via SUML arrow labels; the `ipc:` field in the `.sidl` is the fallback for unlabelled arrows.
+
+```plantuml
+@startuml multiprocess_mixed
+package client_app {
+  component ClientService <<generated_service>>
+}
+package hal_app {
+  component HalService <<generated_service>>
+}
+package cloud_app {
+  component CloudService <<generated_service>>
+}
+ClientService --> HalService : posix
+ClientService --> CloudService : grpc
+@enduml
+```
+
+```yaml
+# multiprocess_mixed.sidl
+deployment:
+  mode: multiprocess
+  ipc: posix    # fallback for any unlabelled arrows
+```
+
+The generator resolves each connection independently and produces the correct adapter/proxy namespace per connection. See [Transports](Transports) for full details.
+
 ## Choosing a Deployment Mode
 
 | Scenario | Recommended mode |
 |---|---|
 | First iteration / getting started | Monolith |
-| Local development of a multiprocess Linux system | Multiprocess gRPC (macOS) or Monolith |
+| macOS multiprocess, zero deps | Multiprocess POSIX |
+| macOS multiprocess, gRPC features needed | Multiprocess gRPC |
 | Production embedded Linux | Multiprocess DBus |
 | AAOS | Multiprocess DBus |
-| Cross-platform or macOS CI | Multiprocess gRPC or Monolith |
+| Different IPC needs per connection | Mixed transport |
+| Cross-platform or macOS CI | Multiprocess POSIX or Monolith |
 
 ## Switching Between Modes
 

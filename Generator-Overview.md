@@ -103,6 +103,7 @@ gen/deployments/<deployment>/lifecycle/
 | IPC backend | `serp_ipc_inprocess` | Direct shared_ptr dispatch (monolith) |
 | IPC backend | `serp_ipc_dbus` | DBus transport via sdbus-c++ |
 | IPC backend | `serp_ipc_grpc` | gRPC transport |
+| IPC backend | `serp_ipc_posix` | POSIX Unix Domain Sockets (no external deps) |
 | Lifecycle | `serp_lifecycle_systemd` | systemd `.service` unit files |
 | Lifecycle | `serp_lifecycle_initd` | Traditional init.d scripts |
 | Lifecycle | `serp_lifecycle_android_init` | Android `.rc` init files |
