@@ -4,25 +4,13 @@
 - [[Home]]
 - [[Quick Start|Quick-Start]]
 - [[Installation]]
-- [[Core Concepts|Core-Concepts]]
 
-**Framework Primitives**
-- [[Services & Lifecycle|Services-and-Lifecycle]]
-- [[Methods]]
-- [[Properties]]
-- [[Notifications]]
-- [[Timers & Watchdog|Timers-and-Watchdog]]
-- [[Promises & Async|Promises-and-Async]]
-- [[Streams]]
-- [[Commands]]
+**The Development Model**
+- [[AI-Driven Development|AI-Driven-Development]]
+- [[SERP AI Sessions|SERP-AI-Sessions]]
+- [[Spec-First Workflow|Spec-First-Workflow]]
 
-**Framework Advanced**
-- [[Logging]]
-- [[Test Engine|Test-Engine]]
-- [[Transports]]
-- [[Runtime & Debug Tools|Runtime-and-Debug-Tools]]
-
-**SerpIDL — Spec Format**
+**Architecture Language**
 - [[SerpIDL Overview|SerpIDL-Overview]]
 - [[Interfaces]]
 - [[Type System|Type-System]]
@@ -37,17 +25,27 @@
 - [[Lifecycle Backends|Lifecycle-Backends]]
 - [[CMake Integration|CMake-Integration]]
 
+**Framework Internals**
+- [[Core Concepts|Core-Concepts]]
+- [[Services & Lifecycle|Services-and-Lifecycle]]
+- [[Methods]]
+- [[Properties]]
+- [[Notifications]]
+- [[Timers & Watchdog|Timers-and-Watchdog]]
+- [[Promises & Async|Promises-and-Async]]
+- [[Streams]]
+- [[Commands]]
+- [[Logging]]
+- [[Test Engine|Test-Engine]]
+- [[Transports]]
+- [[Runtime & Debug Tools|Runtime-and-Debug-Tools]]
+
 **VS Code Plugin**
 - [[Plugin Overview|Plugin-Overview]]
 - [[Explorer]]
 - [[Architecture Dashboard|Architecture-Dashboard]]
 - [[Runtime Inspector|Runtime-Inspector]]
 - [[Build Profiles|Build-Profiles]]
-- [[SERP AI Sessions|SERP-AI-Sessions]]
-
-**Development Process**
-- [[Spec-First Workflow|Spec-First-Workflow]]
-- [[AI-Driven Development|AI-Driven-Development]]
 
 **Examples**
 - [[serp-demo]]
