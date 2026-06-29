@@ -1,6 +1,8 @@
 # SerpIDL Overview
 
-SerpIDL is the YAML-based Interface Definition Language used in SERP projects. It defines service contracts — methods, attributes, broadcasts, and types — in a format that `serpgen` reads to produce C++ code, build files, and deployment configurations.
+SerpIDL is the language for describing the architecture of a SERP system. When you write a spec, you're not just defining method signatures — you're specifying service boundaries, ownership, dependencies, and deployment topology. Everything else in the SERP pipeline — generated code, transport adapters, process configurations, AI session scopes — derives from this description.
+
+Technically, SerpIDL is a YAML-based Interface Definition Language. It defines service contracts — methods, attributes, broadcasts, and types — in a format that `serpgen` reads to produce C++ code, build files, and deployment configurations.
 
 ## File Types
 

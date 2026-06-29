@@ -1,10 +1,23 @@
 # Core Concepts
 
-This page covers the mental models that underpin SERP. Understanding these will make the generated code, the workspace layout, and the deployment model straightforward rather than mysterious.
+This page covers the mental models that underpin SERP. Understanding these will make the generated code, the workspace layout, the deployment model, and the AI session model straightforward rather than mysterious.
+
+SERP is built around a simple engineering constraint: AI can be useful in large C++ systems only when the work is bounded by explicit contracts. The framework turns architecture into specs, specs into generated infrastructure, and services into isolated implementation scopes.
+
+The historical SERP name still describes the system:
+
+| Pillar | Core idea |
+|---|---|
+| **Service** | A bounded implementation unit with a typed interface and isolated event loop. |
+| **Event** | The observable behavior surface: calls, properties, notifications, streams, timers, and watchdogs. |
+| **Runtime** | Development-time inspection and control of running services. |
+| **Platform** | Generation, transports, deployment, lifecycle, logging, testing, IDE tooling, and AI session enforcement. |
 
 ---
 
 ## Spec-First Development
+
+To automate anything reliably — especially with AI — you need to describe it precisely first. In SERP, that description is the spec, and everything else follows from it.
 
 SERP starts with contracts, not implementations.
 
@@ -19,9 +32,13 @@ The spec is the single source of truth for method signatures, argument types, ev
 
 **Practical rule:** `gen/` is disposable. `src/` is yours.
 
+For AI-driven development, this rule is more than convenience. It defines the boundary between deterministic infrastructure and implementation judgment. AI sessions operate where judgment is needed; generated code covers the repeatable wiring.
+
 ---
 
 ## Service-Oriented Architecture
+
+Isolated event loops enforce a hard constraint: a service cannot accidentally share state with another. This boundary is what makes services independently implementable — and what makes parallel AI sessions safe by construction.
 
 Each SERP service:
 
@@ -50,12 +67,15 @@ The event loop guarantees that a service's methods execute one at a time. You do
 
 ## Transport Abstraction
 
+Deployment topology is an architectural decision, not a code decision. Transport abstraction enforces this separation — service code never knows whether its neighbor is in the same process or on a remote machine over DBus or gRPC.
+
 The same service code works with multiple transport backends:
 
 | Backend | Description | Use case |
 |---|---|---|
 | **inprocess** | Direct function calls, no IPC | Monolith builds, unit tests |
 | **DBus** | Linux D-Bus IPC | Multiprocess on Linux |
+| **POSIX** | Unix Domain Socket IPC | Portable multiprocess with no external dependencies |
 | **gRPC** | gRPC over network sockets | Portable multiprocess, cross-machine |
 
 The transport is selected in the deployment spec, not in the service code. A service never calls `DBus::send(...)` or `gRpc::call(...)`. It calls `bar_->doSomething(x, cb)` — the generated adapter translates that into the right wire protocol.
@@ -65,6 +85,8 @@ This means you can develop and test entirely in a monolith (fast, debuggable, no
 ---
 
 ## Code Generation Guarantees
+
+When something can be derived from the spec, it should be generated — not written by humans or AI. The generator takes responsibility for the entire deterministic layer: transport adapters, dispatch tables, process entry points, CMake wiring. What remains in `src/` is business logic: the only part that genuinely requires implementation judgment.
 
 Running `serpgen generate-workspace` follows these rules without exception:
 
@@ -102,6 +124,8 @@ It exists to make development and debugging fast — you can poke a running serv
 ---
 
 ## Deployment is a Separate Concern
+
+The same service codebase should produce a monolith for development, a DBus-distributed system for Linux production, and a gRPC-distributed system for macOS — without touching a single line of service code. Deployment is a spec-level decision, not a code-level one.
 
 A SERP workspace produces multiple build targets from the same service codebase:
 

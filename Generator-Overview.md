@@ -1,6 +1,16 @@
 # Generator Overview
 
-`serpgen` is the SERP code generator. It reads SerpIDL specs, builds an intermediate representation (IR), validates it, and drives a set of plugins to produce C++ source files, CMake build files, and deployment supervisor configurations.
+## What serpgen Covers So You Don't Have To
+
+`serpgen` turns architecture specs into deterministic infrastructure, so humans and AI do not hand-write the fragile glue around a distributed C++ system.
+
+The generator takes responsibility for everything that can be derived from specs: transport adapters, proxy/stub classes, process entry points, CMake wiring, service registration, and lifecycle configs. This leaves only business logic — the high-variability, spec-resistant part — for humans and AI to implement. AI sessions operate exclusively in this space, in bounded impl files, with clear interface contracts to work from. See [AI-Driven Development](AI-Driven-Development).
+
+In ordinary AI coding, the model may need to infer where IPC ends, where lifecycle begins, and which files are safe to edit. In SERP, those boundaries are generated and enforced. `serpgen` is what makes the architecture executable.
+
+---
+
+`serpgen` reads SerpIDL specs, builds an intermediate representation (IR), validates it, and drives a set of plugins to produce C++ source files, CMake build files, and deployment supervisor configurations.
 
 ## Pipeline
 
@@ -54,10 +64,6 @@ serpgen generate-deployments -w specs/serp.sidl -d multiprocess_dbus
 ```
 
 Regenerates only the specified deployment (process `main.cpp` files, `CMakeLists.txt`, and lifecycle configs) without touching interface or service generated code. Useful when you have changed only the deployment spec.
-
-## What serpgen Covers So You Don't Have To
-
-The generator takes responsibility for everything that can be derived from specs: transport adapters, proxy/stub classes, process entry points, CMake wiring, service registration, and lifecycle configs. This leaves only business logic — the high-variability, spec-resistant part — for humans and AI to implement. AI sessions operate exclusively in this space, in bounded impl files, with clear interface contracts to work from. See [AI-Driven Development](AI-Driven-Development).
 
 ## What serpgen Generates
 

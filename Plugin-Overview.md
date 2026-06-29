@@ -2,7 +2,9 @@
 
 <img src="https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/plugin-logo.png" width="72"/>
 
-The SERP VS Code extension brings the full SERP development workflow into the editor. It provides an architecture explorer, live deployment control, an interactive runtime inspector, and role-scoped AI sessions — all tightly integrated with your SERP workspace.
+The SERP VS Code plugin is the control surface for spec-bounded AI development. It is where architecture, generation, runtime observation, and role-scoped AI sessions come together.
+
+The Explorer shows the architecture. The Dashboard shows it running. The Inspector lets you call into running services directly. AI Sessions are how you design, implement, and debug within enforced scopes. The current extension uses Claude Code as its first agent backend, but the session model is modular: context, scope, workflow, validation, and runtime tools belong to SERP, while the AI agent is an adapter. Everything is derived from the same `specs/` tree.
 
 ---
 
@@ -42,7 +44,7 @@ The extension activates automatically when a SERP workspace is opened (detected 
 | **Active Deployment** | Build, run, stop. Shows processes, hosted services, links to implementation and generated files. |
 | **Architecture Dashboard** | Interactive live view: process cards, live CPU/MEM stats, dependency arrows, one-click detail panels. |
 | **Runtime Inspector** | Call methods, read and watch properties, subscribe to notifications. Works over gRPC or DBus. No client code needed. |
-| **SERP AI** | Scoped Claude Code sessions per role. Context guard and scope guard hooks enforce focus and prevent out-of-scope writes. |
+| **SERP AI Sessions** | Role-scoped AI sessions for architecture design, service implementation, and debugging. Context guard and scope guard hooks enforce focus and prevent out-of-scope writes at the filesystem level. |
 
 ---
 
@@ -83,4 +85,4 @@ All commands are registered under the `serp.explorer.*` and `serp.ai.*` namespac
 - [Architecture Dashboard](Architecture-Dashboard) — Live process view, dependency arrows, per-process controls
 - [Runtime Inspector](Runtime-Inspector) — Call methods, watch properties, subscribe to notifications
 - [Build Profiles](Build-Profiles) — Choosing a build profile for runtime debugging
-- [SERP AI Sessions](SERP-AI-Sessions) — Role-scoped Claude Code sessions, context guard, scope guard
+- [SERP AI Sessions](SERP-AI-Sessions) — Role-scoped AI sessions, context guard, scope guard
