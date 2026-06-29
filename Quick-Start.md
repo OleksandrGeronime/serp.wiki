@@ -9,21 +9,13 @@ This guide takes you from a fresh machine to a running generated SERP service in
 - macOS or Linux (Ubuntu 20.04+ / Debian 11+)
 - CMake ≥ 3.16
 - C++17 compiler (`clang++` or `g++`)
-- `serpgen` — installed as part of the `serp-dev` package (see below)
+- `serpgen` — installed as part of the `serp-dev` package
 
 ---
 
-## Step 1: Install serp-dev
+## Step 1: Install SERP Tooling
 
-**macOS (Homebrew):**
-
-```bash
-brew tap OleksandrGeronime/serp
-brew trust OleksandrGeronime/serp
-brew install OleksandrGeronime/serp/serp-dev
-```
-
-**Ubuntu/Debian:** See the [Installation](Installation) page for `.deb` instructions.
+Install `serp-dev` using the platform instructions in [Installation](Installation). It provides the SERP headers, CMake package, `serpgen`, test engine, and runtime debug adapters.
 
 Verify the install:
 

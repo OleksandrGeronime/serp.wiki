@@ -71,26 +71,6 @@ This should print the installed version of `serpgen`. If the command is not foun
 
 ## CMake Integration
 
-Once `serp-dev` is installed, locate the package and link against the SERP libraries in your `CMakeLists.txt`:
+Once `serp-dev` is installed, SERP exposes a standard CMake package through `find_package(Serp REQUIRED)`.
 
-```cmake
-find_package(Serp REQUIRED)
-
-target_link_libraries(your_target
-    Serp::core
-    Serp::transport
-    Serp::logger_console
-)
-```
-
-`find_package(Serp)` reads the CMake config installed by `serp-dev` and exposes the `Serp::` imported targets. No manual include path or library path configuration is needed.
-
-Common `Serp::` targets:
-
-| Target | Purpose |
-|---|---|
-| `Serp::core` | Core runtime: EventLoop, service base, interface dispatch |
-| `Serp::transport` | Transport abstraction layer |
-| `Serp::logger_console` | Console logger adapter |
-
-Specific transport backends (e.g., `Serp::transport_dbus`, `Serp::transport_grpc`) are linked only when that backend is used in the deployment spec.
+Most `serpgen`-managed projects do not need hand-written deployment CMake wiring: generated `CMakeLists.txt` files link the correct `Serp::` targets based on the deployment spec. For manual targets, available imported targets, and generated build layout, see [CMake Integration](CMake-Integration).
