@@ -268,4 +268,4 @@ AI debug sessions use the same runtime infrastructure via the `serp_runtime_call
 
 - [Transports](Transports) — production transport backends (separate from the debug adapters)
 - [Services and Lifecycle](Services-and-Lifecycle) — service initialization, where to call `start()` on debug adapters
-- [VS Code Plugin](VS-Code-Plugin) — full extension feature reference
+- [Plugin Overview](Plugin-Overview) — full extension feature reference

@@ -1,8 +1,12 @@
 # serp-mini-ivi
 
-[serp-mini-ivi](https://github.com/OleksandrGeronime/serp-mini-ivi) — a complete automotive IVI (In-Vehicle Infotainment) middleware stack built on SERP.
+[serp-mini-ivi](https://github.com/OleksandrGeronime/serp-mini-ivi) — a SERP demonstration project modeled as a small automotive IVI (In-Vehicle Infotainment) system.
 
-Demonstrates SERP at production scale: 15+ services, 3 deployment topologies, 2 HMI frontends, all generated from declarative specs.
+This project is intended to demonstrate SERP capabilities, not to serve as a polished production IVI stack. It shows how a non-trivial service architecture can be described in specs, generated, deployed in multiple topologies, inspected at runtime, and evolved through scoped AI sessions.
+
+The project was built end-to-end with AI assistance: architecture, SerpIDL specs, implementation, debugging, and fixes were all produced through the SERP AI-driven workflow. Some areas may still be rough or incomplete; treat it as a living showcase of the process and platform.
+
+Demonstrates a larger SERP workspace: 15+ services, multiple deployment topologies, HMI frontends, and generated infrastructure from declarative specs.
 
 ---
 
@@ -88,3 +92,10 @@ cd serp-mini-ivi
 - Deployment spec configuration for different topologies
 - Multiprocess architecture with DBus and gRPC transport
 - Comparing two HMI implementations over the same service boundary
+- Seeing an end-to-end SERP project created through AI-driven architecture, implementation, debugging, and fixes
+
+## What This Project Is Not
+
+- A production-ready automotive IVI platform
+- A reference implementation of automotive domain behavior
+- A guarantee that every screen, service, and deployment path is complete

@@ -1,4 +1,34 @@
+# AI-Driven Development
+
 The challenge with AI in large systems is scope. Unbounded tasks produce unpredictable results. SERP solves this structurally — framework, generator, and tooling together reduce every AI task to a bounded implementation problem with clear contracts and hard scope limits.
+
+SERP is designed around **spec-bounded AI development**: architecture is explicit, infrastructure is generated, implementation scopes are enforced, and debugging is connected to the running system. AI is not asked to "understand the whole codebase and be careful." The framework gives it a smaller, typed, validated problem to solve.
+
+This is the difference between using AI as a general coding assistant and using AI as part of an engineering system.
+
+| Ordinary AI coding | SERP AI-driven development |
+|---|---|
+| The prompt describes intent; the codebase is the only source of truth. | SerpIDL specs describe the architecture; generated code enforces the contract. |
+| AI can wander into unrelated files or infrastructure layers. | Role scopes and filesystem guards constrain where each session can write. |
+| IPC, lifecycle, build files, and glue are easy to damage. | Framework libraries and `serpgen` own deterministic infrastructure. |
+| Parallel AI work requires manual coordination. | Service boundaries and contracts let sessions run independently. |
+| Debugging relies on pasted logs and human-driven experiments. | AI debug sessions can call live services, read properties, and observe notifications. |
+| "Done" is often a conversational judgment. | Validation, build, tests, scope checks, and runtime inspection act as gates. |
+
+---
+
+## The SERP Model
+
+SERP keeps the historical pillars — **Service · Event · Runtime · Platform** — and makes each one useful for AI-driven engineering:
+
+| Pillar | What it gives AI |
+|---|---|
+| **Service** | A bounded unit of ownership: one service, one contract, one implementation scope. |
+| **Event** | Typed behavior surfaces: methods, properties, notifications, streams, timers, and watchdogs. |
+| **Runtime** | Live observability and control: inspect a running deployment instead of guessing from static code. |
+| **Platform** | The surrounding safety system: generator, transports, lifecycle, logging, tests, IDE, session roles, and guards. |
+
+The result is not "AI writes C++ faster." The result is a development process where AI can work inside architectural constraints that are visible to tools and enforceable by the framework.
 
 ---
 

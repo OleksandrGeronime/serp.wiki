@@ -158,5 +158,5 @@ cmake --build build/monolith --parallel
 ## Next Steps
 
 - Read [Core Concepts](Core-Concepts) for the mental model behind services, transports, and code generation.
-- Read [SerpIDL](SerpIDL) to learn how to write and extend interface specs.
+- Read [SerpIDL Overview](SerpIDL-Overview) to learn how to write and extend interface specs.
 - Check out [serp-demo](https://github.com/OleksandrGeronime/serp-demo) for a more complete example workspace.

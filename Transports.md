@@ -221,5 +221,5 @@ The transport layer is modular. The three built-in backends (inprocess, DBus, gR
 ## See Also
 
 - [Quick Start](Quick-Start) — getting inprocess transport running
-- [SerpIDL](SerpIDL) — composition declarations where transport is specified
+- [SerpIDL Overview](SerpIDL-Overview) — composition declarations where transport is specified
 - [Runtime and Debug Tools](Runtime-and-Debug-Tools) — debug adapters that use gRPC or DBus independently of the service transport
