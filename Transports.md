@@ -88,7 +88,6 @@ Socket path: `/tmp/serp-<ComponentName>.sock`. Override via `SERP_POSIX_<COMPONE
 - macOS development — zero external dependencies (unlike gRPC)
 - CI and testing — no gRPC or DBus installation required
 - Lightweight embedded Linux deployments without gRPC overhead
-- AAOS emulator development — links statically, no system library dependencies on the Android target
 - Mixed deployments alongside gRPC (see Mixed Transport below)
 
 ---
