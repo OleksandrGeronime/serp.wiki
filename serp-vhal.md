@@ -2,18 +2,29 @@
 
 [serp-vhal](https://github.com/OleksandrGeronime/serp-vhal) — a SERP-generated VHAL (Vehicle Hardware Abstraction Layer) for Android Automotive OS (AAOS).
 
-The project bridges SERP vehicle services to the AAOS AIDL VHAL interface. SERP services own vehicle state (speed, gear, HVAC, night mode); a generated `VehicleHardwareAdapter` translates SERP `Property::connect()` callbacks into AIDL `onPropertyEvent` calls that CarService consumes. The service interfaces, adapter, and process entry point are all generated from SerpIDL specs — only simulation logic is hand-written.
-
-This project was built end-to-end with AI assistance through the SERP AI-driven workflow.
+The project bridges SERP vehicle services to the AAOS AIDL VHAL interface. A generated `VehicleHardwareAdapter` translates SERP `Property::connect()` callbacks into AIDL `onPropertyEvent` calls that CarService consumes. Service interfaces, the adapter, and the process entry point are generated from SerpIDL specs. Domain logic lives in `src/` and is never overwritten by the generator.
 
 ---
 
-## What It Demonstrates
+## Why SERP for a VHAL
 
-- Generating a real AAOS VHAL from SerpIDL specs and `serpgen`
-- Bridging SERP property change events to the AIDL VHAL protocol
-- Running SERP services on an Android Automotive emulator without any framework modifications
-- Simulating live vehicle data visible in standard AAOS system apps
+**`Property<T>` is the VHAL property model**
+`serp::Property<T>` with `connect()` and `mutate()` maps directly onto VHAL semantics: hardware or sensor code calls `mutate()` from any thread; SERP dispatches the write safely to the owner service's event loop and notifies all subscribers. The generated adapter wires those subscribers to CarService's `onPropertyEvent`. This infrastructure is native to SERP — in a hand-written VHAL it has to be built per-property.
+
+**Domain services instead of one monolithic class**
+Vehicle domains (chassis, HVAC, driving, body…) become independent SERP services each with their own event loop thread. Domains don't share mutable state and don't compete for locks. More importantly: the decomposition is in the spec. Adding a domain, moving a property between services, or splitting a service is a spec edit followed by `serpgen generate` — the adapter, dispatch tables, and property config list all update automatically.
+
+**Generated dispatch tables and property configs**
+`getValues`, `setValues`, `subscribe`, and `getAllPropertyConfigs` are generated from the same specs that define the services. They are always in sync with the actual properties. Adding a property means editing the spec, not hunting through switch statements.
+
+**Typed inter-service communication**
+If one vehicle domain needs data from another — VehicleHvac reading engine state, for example — it uses a generated SERP Method: typed, thread-safe, and backed by whatever transport the deployment uses. No shared globals, no hand-rolled IPC.
+
+**Clear generated / hand-written boundary**
+`gen/` is regenerated freely; `src/` is never touched by the generator. The structural separation is enforced by the toolchain, not by convention. There is no ambiguity about what is infrastructure and what is business logic.
+
+**Runtime inspection of a live VHAL**
+The SERP runtime lets you call service methods and read property values on a running VHAL process via gRPC or the command line — without rebuilding or adding debug code. If CarService is not seeing an expected value, you can inspect the service state directly.
 
 ---
 
@@ -37,24 +48,7 @@ AAOS system apps
 
 ---
 
-## Services and Simulated Properties
-
-| Service | Simulated behavior |
-|---|---|
-| VehicleChassis | Speed 0 → 120 km/h, step 5 every 2 s |
-| VehicleDriving | Gear P → N → D every 10 s; Night mode day/night toggle every 90 s |
-| VehicleHvac | Cabin temperature 16 → 28 → 16 °C every 10 s |
-| VehicleEngine | Static initial values |
-| VehicleBody / VehicleLights / VehicleAdas | Static initial values |
-| VehicleInfo | Static VIN, make, model, year |
-
-REVERSE gear is excluded — it triggers the EVS camera in AAOS which crashes the emulator.
-
----
-
 ## Deployment
-
-The VHAL binary registers as `android.hardware.automotive.vehicle` and is pushed to `/vendor/bin/hw/`. CarService connects automatically after the service restarts.
 
 ```bash
 # Build (requires SERP AAOS SDK and Android NDK)
@@ -67,22 +61,7 @@ SERP_AAOS_SDK=/path/to/sdk ./scripts/build.sh --android
 ./scripts/run.sh --android
 ```
 
----
-
-## Verifying in the AAOS Emulator
-
-After deployment, CarService connects and all AAOS vehicle-aware apps receive live data:
-
-```bash
-# Speed changing every 2 seconds
-adb shell cmd car_service get-property-value 0x11600207 0
-
-# Night mode toggling every 90 seconds — switches the entire AAOS UI theme
-adb shell cmd car_service get-property-value 0x11200407 0
-
-# Gear cycling P / N / D
-adb shell cmd car_service get-property-value 0x11400400 0
-```
+`scripts/push.sh` remounts `/vendor`, pushes the binary and init.rc, restarts the `android.hardware.automotive.vehicle` service, and sets up port forwarding for the SERP runtime.
 
 ---
 
@@ -92,8 +71,8 @@ adb shell cmd car_service get-property-value 0x11400400 0
 |---|---|
 | `specs/serp.sidl` | Workspace root |
 | `specs/services/` | Service interface and service specs |
-| `specs/deployments/` | AAOS POSIX and gRPC deployment specs |
-| `src/services/` | Simulation logic (hand-written, survives regeneration) |
+| `specs/deployments/` | AAOS deployment specs |
+| `src/services/` | Domain logic (hand-written, survives regeneration) |
 | `build/gen/aaos/` | Generated AAOS adapter and AIDL bridge |
 | `scripts/` | Build, push, run, stop helpers |
 
@@ -110,6 +89,6 @@ adb shell cmd car_service get-property-value 0x11400400 0
 ## Related Pages
 
 - [Deployment Configurations](Deployment-Configurations) — AAOS as a deployment target
-- [Transports](Transports) — POSIX and DBus transports used by the VHAL
 - [Generator Overview](Generator-Overview) — how `serpgen` produces the AAOS adapter
+- [Properties](Properties) — `serp::Property<T>`, `connect()`, `mutate()`
 - [serp-mini-ivi](serp-mini-ivi) — full IVI platform demonstration
