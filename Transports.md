@@ -62,7 +62,7 @@ Services run in separate processes and communicate over the DBus session or syst
 
 **Use for:**
 - Linux embedded targets (automotive, industrial)
-- Android Automotive OS (AAOS) style architectures
+- Android Automotive OS (AAOS) — DBus is idiomatic on real AAOS devices; the generated VHAL registers as a native AIDL service connecting to CarService via the generated `VehicleHardwareAdapter` (see [serp-vhal](serp-vhal))
 - Production multiprocess deployments on Linux
 
 ---
@@ -88,6 +88,7 @@ Socket path: `/tmp/serp-<ComponentName>.sock`. Override via `SERP_POSIX_<COMPONE
 - macOS development — zero external dependencies (unlike gRPC)
 - CI and testing — no gRPC or DBus installation required
 - Lightweight embedded Linux deployments without gRPC overhead
+- AAOS emulator development — links statically, no system library dependencies on the Android target
 - Mixed deployments alongside gRPC (see Mixed Transport below)
 
 ---

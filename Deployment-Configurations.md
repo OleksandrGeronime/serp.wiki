@@ -177,7 +177,8 @@ The generator resolves each connection independently and produces the correct ad
 | macOS multiprocess, zero deps | Multiprocess POSIX |
 | macOS multiprocess, gRPC features needed | Multiprocess gRPC |
 | Production embedded Linux | Multiprocess DBus |
-| AAOS | Multiprocess DBus |
+| AAOS (Linux device) | Multiprocess DBus |
+| AAOS (emulator, no deps) | Multiprocess POSIX |
 | Different IPC needs per connection | Mixed transport |
 | Cross-platform or macOS CI | Multiprocess POSIX or Monolith |
 
@@ -195,9 +196,20 @@ serpgen generate-deployments -w specs/serp.sidl -d multiprocess_grpc
 
 Service code in `src/` does not change. Only `gen/deployments/` is affected.
 
+## AAOS VHAL Integration
+
+SERP can generate a complete AAOS VHAL from a SerpIDL workspace. The generated `VehicleHardwareAdapter` translates SERP property change events into AIDL `onPropertyEvent` calls consumed by CarService. The VHAL binary registers as `android.hardware.automotive.vehicle` and runs as a native service on the Android device or emulator.
+
+The `aaos_posix` deployment (POSIX transport) is preferred for emulator development — it has no gRPC or DBus dependency and links statically. The `aaos_grpc` deployment can be used when gRPC is available.
+
+See [serp-vhal](serp-vhal) for a working example.
+
+---
+
 ## Related Pages
 
 - [Deployment Specs](Deployment-Specs) — full deployment spec syntax
 - [Lifecycle Backends](Lifecycle-Backends) — systemd, init.d, Android Init
 - [CMake Integration](CMake-Integration) — linking the right transport target
 - [Generated Code Layout](Generated-Code-Layout) — per-deployment directory structure in `gen/`
+- [serp-vhal](serp-vhal) — AAOS VHAL example project

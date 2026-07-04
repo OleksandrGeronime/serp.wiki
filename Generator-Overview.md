@@ -114,6 +114,7 @@ gen/deployments/<deployment>/lifecycle/
 | Lifecycle | `serp_lifecycle_initd` | Traditional init.d scripts |
 | Lifecycle | `serp_lifecycle_android_init` | Android `.rc` init files |
 | HMI | `serp_hmi_qt_binding` | Qt property binding generation |
+| AAOS integration | `serp_aaos` | Android Automotive VHAL — `VehicleHardwareAdapter`, `SerpVehicleService`, VINTF manifest, and NDK build config |
 
 ### Custom Plugins
 

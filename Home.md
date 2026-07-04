@@ -114,6 +114,7 @@ The historical SERP pillars map directly to this model:
 
 - **[serp-demo](https://github.com/OleksandrGeronime/serp-demo)** — standalone example project demonstrating a multi-service workspace with generated code, CMake integration, and the full generate → build → run cycle.
 - **[serp-mini-ivi](https://github.com/OleksandrGeronime/serp-mini-ivi)** — an AI-built IVI demonstration project showing SERP service decomposition, generated infrastructure, multiprocess deployment, and runtime debugging. It is a platform showcase, not a production-ready IVI stack.
+- **[serp-vhal](https://github.com/OleksandrGeronime/serp-vhal)** — a SERP-generated VHAL for Android Automotive OS. Bridges SERP vehicle services to the AAOS AIDL VHAL interface so that CarService and AAOS apps receive live vehicle property events from SERP services running on the device.
 
 ---
 

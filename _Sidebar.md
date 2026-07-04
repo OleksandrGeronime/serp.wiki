@@ -50,3 +50,4 @@
 **Examples**
 - [[serp-demo]]
 - [[serp-mini-ivi]]
+- [[serp-vhal]]
