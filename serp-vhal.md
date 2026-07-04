@@ -101,7 +101,7 @@ adb shell cmd car_service get-property-value 0x11400400 0
 
 ## Prerequisites
 
-- [serp-src](https://github.com/OleksandrGeronime/serp-src) — SERP framework, generator, and AAOS SDK
+- [serp](https://github.com/OleksandrGeronime/serp) — SERP framework, generator, and AAOS SDK
 - Android NDK r27+
 - AAOS emulator or device with root access
 
