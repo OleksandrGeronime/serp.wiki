@@ -40,11 +40,14 @@ The extension activates automatically when a SERP workspace is opened (detected 
 
 | Feature | Description |
 |---|---|
-| **Explorer** | Project tree: deployments, services, spec files, source files. Validate and regenerate from the panel. |
-| **Active Deployment** | Build, run, stop. Shows processes, hosted services, links to implementation and generated files. |
+| **Explorer** | Project tree: specs, deployments (build/run/stop, processes, hosted services), services (interfaces, sequences, tests, generated + impl files). Validate and regenerate from the panel. |
 | **Architecture Dashboard** | Interactive live view: process cards, live CPU/MEM stats, dependency arrows, one-click detail panels. |
 | **Runtime Inspector** | Call methods, read and watch properties, subscribe to notifications. Works over gRPC or DBus. No client code needed. |
-| **SERP AI Sessions** | Role-scoped AI sessions for architecture design, service implementation, and debugging. Context guard and scope guard hooks enforce focus and prevent out-of-scope writes at the filesystem level. |
+| **SERP AI Sessions** | Scoped AI sessions — architecture, service, HMI, sequence, debug/fix, freeform exploration — on a pluggable agent backend (Claude Code or Codex). Context guard and scope guard hooks enforce focus and prevent out-of-scope writes at the filesystem level. |
+| **Design Contracts** | Durable, user-approved design blocks (`specs/**/*.design.yaml`) that gate what an AI session may call "implemented" — with a sync path for projects adopting it after the fact. |
+| **SERP AI Runs** | Batch-plans and spawns implementation sessions for every design block that isn't implemented yet (or needs updating), project-wide, as one resumable job. |
+| **SERP AI Configuration** | Per-project editor for session-kind roles, workflows, and context — without touching the extension's shipped defaults. |
+| **SERP AI Settings** | Per-project agent backend, model/effort/thinking, and test-generation preferences. |
 
 ---
 
@@ -85,4 +88,6 @@ All commands are registered under the `serp.explorer.*` and `serp.ai.*` namespac
 - [Architecture Dashboard](Architecture-Dashboard) — Live process view, dependency arrows, per-process controls
 - [Runtime Inspector](Runtime-Inspector) — Call methods, watch properties, subscribe to notifications
 - [Build Profiles](Build-Profiles) — Choosing a build profile for runtime debugging
-- [SERP AI Sessions](SERP-AI-Sessions) — Role-scoped AI sessions, context guard, scope guard
+- [SERP AI Sessions](SERP-AI-Sessions) — Session kinds, agent backends, Configuration and Settings panels
+- [Design Contracts](Design-Contracts) — Durable, approved design blocks and the sync path for existing projects
+- [Implementation Runs](Implementation-Runs) — Batch-spawning implementation sessions from design/state drift

@@ -1,6 +1,6 @@
 # Explorer
 
-The Explorer panel is the primary navigation surface for a SERP project. It presents the full project model — deployments, services, interfaces, and AI sessions — as a hierarchical tree, and provides toolbar actions for the most common build and validation tasks.
+The Explorer panel is the primary navigation surface for a SERP project. It presents the full project model — specs, deployments, resolved services, and HMI components — as a hierarchical tree, and provides toolbar actions for the most common build, validation, and runtime tasks.
 
 ---
 
@@ -8,82 +8,81 @@ The Explorer panel is the primary navigation surface for a SERP project. It pres
 
 ## Opening the Explorer
 
-The Explorer appears automatically in the VS Code activity bar when a SERP workspace is open (detected by `specs/serp.sidl`). Click the SERP icon in the activity bar to reveal it.
+The Explorer appears automatically in the VS Code activity bar when a SERP workspace is open (detected by `specs/serp.sidl`). Click the SERP icon in the activity bar to reveal it. AI sessions live in a separate panel — see [SERP AI Sessions](SERP-AI-Sessions).
 
 ---
 
 ## Tree Structure
 
-The tree is organized into four top-level branches:
+The tree has four top-level branches (plus an **Errors** branch when diagnostics exist):
+
+### Specs
+
+The raw spec tree, mirroring the `specs/` directory: `deployments/`, `services/<group>/<service>/`. Each service folder shows its `.sidl` file, its owned interfaces' `.sidl` files, and — once [Design Contracts](Design-Contracts) are in use — the matching `.design.yaml` / `.state.yaml` files sitting right next to them.
 
 ### Deployments
 
-Lists every deployment defined in `serp.sidl`. Expanding a deployment shows its **processes**, and expanding a process shows the **services** that process hosts.
-
-```
-Deployments
-└── MyApp
-    ├── core-process
-    │   ├── AudioService
-    │   └── SettingsService
-    └── hmi-process
-        └── MainHMI
-```
+Every deployment defined in the spec, resolved and browsable — the active one is marked with `→`. Expanding a deployment shows its **processes** (which services each hosts) and clients, plus that deployment's generated `app.cpp`/`CMakeLists`/lifecycle files. This is also where you build, run, and stop — there's no separate "Active Deployment" branch; it's folded into this one.
 
 ### Services
 
-Lists all services defined across all spec files. Each service entry links to:
-- Its `.sidl.yaml` spec file
-- Its implementation file under `src/`
-- Its generated base class under `gen/`
+Every service, resolved **once**, independent of any one deployment:
 
-### Interfaces
+```
+Services
+└── AudioFocusService   IAudioFocusService
+    ├── implements: IAudioFocusService
+    ├── sequences (5)
+    ├── gen (14)
+    ├── src (2)
+    │   ├── AudioFocusService.cpp
+    │   └── AudioFocusService.hpp
+    └── tests
+        ├── gen (4)      ← generated component tests, one per sequence — see Test Engine
+        └── manual (4)   ← your own hand-written tests
+```
 
-Lists all interface contracts defined in the workspace, with links to the corresponding `.sidl.yaml` files.
+Each entry shows owned/used interfaces with provider mapping, its sequences, generated files, and both generated and hand-written tests under a dedicated **tests** folder.
 
-### Sessions
+### HMI
 
-Lists all active AI sessions in the workspace. Each entry shows the session's role, the element it is scoped to, and its current status. See [SERP AI Sessions](SERP-AI-Sessions) for details.
+HMI components get their own top-level branch, split out from Services — each HMI process shows its own `src`/`gen`, and each component under it shows its `uses:` mapping (interface → the service that implements it) plus its own generated and source files.
 
 ---
 
 ## Toolbar Actions
 
-The toolbar at the top of the Explorer panel provides the following actions:
+Refresh · Select Deployment · Select Build Profile · Validate Specs · Generate · Build · Clean Build · Run · Stop · Open Dashboard
 
-| Action | Description |
-|---|---|
-| **Refresh** | Reload the project model from specs. Useful after editing `.sidl.yaml` files manually. |
-| **Validate** | Run `serpgen validate` against all spec files. Errors and warnings appear inline in the tree and in the VS Code Problems panel. |
-| **Generate** | Run `serpgen generate-workspace` to regenerate all source stubs and generated files, then refresh the tree. |
-| **Build** | Build the active deployment using the selected build profile. |
-| **Run** | Start all processes in the active deployment. |
-| **Stop** | Stop all running processes in the active deployment. |
+**Generate** and **Build** honor the per-project testing preferences in [SERP AI Settings](SERP-AI-Sessions#serp-ai-settings): turning off "Generate tests during generation" skips generated sequence tests; turning on "Run tests after build" runs `ctest` against the active deployment automatically after a successful build.
 
-The same actions are available via keyboard shortcuts — see [Plugin Overview](Plugin-Overview#keyboard-shortcuts).
+---
+
+## Right-Click Actions
+
+Right-click a **deployment**: **Diagram** (inline) · Build · Clean Build · Run · Restart · Status · Set Active Deployment. (Opening the spec file is the node's default single-click action, not a separate menu item; there's no per-deployment Stop in the context menu — Stop is toolbar-only.)
+
+**Diagram** renders the deployment's PlantUML topology inline, right in the editor:
+
+![Deployment diagram](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-deployment-diagram.png)
+
+---
+
+## Dashboard
+
+**Open Dashboard** (toolbar, command `serp.explorer.openGraph`) opens an interactive connection graph: processes as cards with live CPU/MEM, services as clickable chips. Click a service chip for a detail panel with **Open Impl** / **Open Session**; click a process card for **Start**/**Stop**/**Restart**. See [Architecture Dashboard](Architecture-Dashboard) for the full picture.
 
 ---
 
 ## File Watching
 
-The extension watches the `specs/` directory for file changes. When any spec file is modified and saved, the project model is automatically refreshed and the tree updates without requiring a manual Refresh.
-
----
-
-## Service Detail Panel
-
-Clicking a service chip (either in the Explorer tree or in the Architecture Dashboard) opens the **Service Detail Panel**, which shows:
-
-- **Interface** — the interface the service implements, with a link to the `.sidl.yaml` contract file
-- **Implementation file** — link to the source file under `src/`
-- **Generated base class** — link to the generated file under `gen/`
-- **Active AI sessions** — any currently running AI sessions scoped to this service, with quick-start buttons
+The extension watches `specs/` for changes. Saving any spec file refreshes the tree automatically — no manual Refresh needed.
 
 ---
 
 ## Inline Validation Errors
 
-When **Validate** is run and `serpgen` reports errors, the affected tree nodes are decorated with error or warning icons. Clicking the node reveals the error detail. Full diagnostics are also forwarded to the VS Code **Problems** panel (`Ctrl+Shift+M` / `Cmd+Shift+M`).
+Running **Validate Specs** decorates affected tree nodes with error/warning icons and forwards full diagnostics to the VS Code **Problems** panel (`Ctrl+Shift+M` / `Cmd+Shift+M`).
 
 ---
 
@@ -91,4 +90,6 @@ When **Validate** is run and `serpgen` reports errors, the affected tree nodes a
 
 - [Architecture Dashboard](Architecture-Dashboard) — Live deployment view with process cards and dependency arrows
 - [Build Profiles](Build-Profiles) — Choosing which runtime mode to build with
-- [SERP AI Sessions](SERP-AI-Sessions) — Starting and managing scoped AI sessions
+- [SERP AI Sessions](SERP-AI-Sessions) — Starting and managing scoped AI sessions from a service/HMI/deployment node
+- [Design Contracts](Design-Contracts) — the `.design.yaml`/`.state.yaml` files shown next to specs
+- [Test Engine](Test-Engine) — the generated vs. manual tests shown under each service

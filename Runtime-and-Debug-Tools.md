@@ -101,6 +101,19 @@ This is the recommended setup for development builds when using the VS Code Runt
 
 ---
 
+## Built-in `System.*` Methods
+
+Every generated process now registers two built-in methods alongside your own service methods:
+
+| Method | Returns |
+|---|---|
+| `System.GetVersion` | The product version (from the workspace-root `VERSION` file) plus a git short-hash and dirty flag stamped in at build time — so a custom build between releases stays distinguishable in logs |
+| `System.ListInterfaceVersions` | Each interface's `major`/`minor` API version, as declared in its `.sidl` |
+
+Call these the same way as any other registered method — `ClimateService.SetTemperature`-style naming doesn't apply here since they're process-global, not per-service.
+
+---
+
 ## Adapter 1: RuntimeConsole
 
 A stdin/stdout REPL. Useful when running a service in a terminal and you want to invoke methods interactively without any external tooling.
@@ -260,7 +273,7 @@ The Runtime gRPC server binds to `0.0.0.0` by default, which makes it reachable 
 
 ## Runtime Access in AI Sessions
 
-AI debug sessions use the same runtime infrastructure via the `serp_runtime_call` and `serp_runtime_listMethods` MCP tools. This enables automated investigation on a live system: the AI lists available methods, calls them, observes results, forms a hypothesis, and iterates — without human relay between each step. See [AI-Driven Development](AI-Driven-Development) for the full debug workflow.
+AI debug sessions use the same runtime infrastructure via the `serp.runtime.call` and `serp.runtime.listMethods` MCP tools. This enables automated investigation on a live system: the AI lists available methods, calls them, observes results, forms a hypothesis, and iterates — without human relay between each step. See [AI-Driven Development](AI-Driven-Development) for the full debug workflow.
 
 ---
 

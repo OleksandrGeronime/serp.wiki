@@ -54,7 +54,18 @@ The Architecture session writes `IClimateManager.sidl.yaml`. Every subsequent se
 
 ---
 
-## The Three-Phase Workflow
+## The Workflow
+
+### Phase 0 — Intake and Design (optional)
+
+**Session kind**: `intake` (greenfield) or Sync Design + Design Draft (existing project)
+**Allowed writes**: `specs/**/*.design.yaml` only
+
+Before any service is implemented, its intent can be captured as an approved [Design Contract](Design-Contracts) — a durable, user-approved record of what a block is *for*, separate from the ephemeral session summaries every session also keeps. For a new project, an **Intake** session discusses what you want at the domain level and proposes the first contracts. For a project that already has specs and code predating this workflow, **Sync Design** scans what exists and proposes contracts from it, then a headless **Design Draft** session reads the real code and writes the description and implementation status itself. Either way, nothing is auto-approved — only you move a block to `approved`.
+
+This phase is optional per-block: architecture and service sessions work fine without it. What it buys you is a durable gate — an AI session can point to *why* a design decision was made months later, and [Implementation Runs](Implementation-Runs) (Phase 2) can compute exactly what's left to build from it.
+
+---
 
 ### Phase 1 — Architecture
 
@@ -94,6 +105,8 @@ The AI implements handlers, fills in lifecycle methods, mutates properties, fire
 
 **Key property**: adding a new service to the system means opening a new session. Sessions do not need to coordinate. The specs coordinate them.
 
+**At scale, this phase doesn't have to mean one manually-opened session per service.** [Implementation Runs](Implementation-Runs) compute which service/HMI/sequence blocks aren't implemented yet (or need updating) across the *entire* project from Design Contract + state drift, and spawn a session per task automatically — a persisted, resumable batch job rather than a chat window per service. This is the part of SERP that most directly answers "how do you actually get an AI to build a large distributed system": not one long conversation, but many bounded, independently-scoped sessions launched and tracked as one unit of work.
+
 ---
 
 ### Phase 3 — Debug and Fix
@@ -110,7 +123,7 @@ Debug sessions have access to a running system. The AI does not guess — it obs
 List methods → Call method → Observe result → Form hypothesis → Call again → Fix → Build → Test
 ```
 
-Using the `serp_runtime_call` MCP tool, the AI can:
+Using the `serp.runtime.call` MCP tool, the AI can:
 - Call any public method on any running service: `ClimateManager.SetTemperature`, `MediaManager.Play`
 - Read current property values: current temperature, playback state
 - Subscribe to notifications: observe events as they fire
@@ -129,8 +142,11 @@ Every session has a hard-enforced write scope. This is not a convention — it i
 |---|---|---|
 | Architecture | `specs/` | `src/`, `gen/`, `tests/` |
 | Service (cabin/Media) | `src/services/cabin/MediaService/`, its tests | All other services, `specs/`, `gen/` |
-| HMI | `src/hmi/<app>/`, `specs/hmi/` | `src/services/`, `gen/` |
+| Sequence | same as its owning service | Everything else |
+| HMI | `src/components/<group>/<component>/` | `src/services/`, `gen/` |
 | Fix | `src/services/**`, `tests/**` | `specs/`, `gen/` |
+| Exploration | anywhere except `gen/` | `gen/` only |
+| Intake / Design Draft | `specs/**/*.design.yaml` only | `*.sidl`, `*.suml`, `src/**`, `gen/**`, `build/**` |
 | All sessions | — | `gen/**` (always forbidden) |
 
 This makes parallel AI sessions safe. An architect session and three service sessions can run simultaneously with no risk of collision.
@@ -203,7 +219,9 @@ Validators run automatically at the right stages:
 | Framework libraries | AI cannot break threading, IPC, lifecycle — not in scope |
 | Code generation | AI never writes glue — only business logic remains |
 | Spec contracts | Architecture AI defines what; service AI implements it; no negotiation |
+| Design Contracts | An approved, durable record of intent — not just a chat transcript — gates what a session may call "implemented" |
 | Scope enforcement | Hard file-system-level blocks — AI parallelism is safe by construction |
+| Batch implementation | Implementation Runs spawn a session per not-yet-implemented block project-wide, as one resumable unit of work |
 | Runtime access | Debug AI calls live services, reads state, observes events in real time |
 | Uniform logging | AI analyzes logs without custom parsers |
 | Summary inheritance | Each session builds on prior sessions — context is layered, not re-read |
@@ -213,7 +231,9 @@ Validators run automatically at the right stages:
 
 ## See Also
 
-- [SERP AI Sessions](SERP-AI-Sessions) — session types, roles, MCP tools reference
+- [SERP AI Sessions](SERP-AI-Sessions) — session kinds, agent backends, MCP tools reference
+- [Design Contracts](Design-Contracts) — the durable approval layer above session summaries
+- [Implementation Runs](Implementation-Runs) — batch-spawning implementation sessions from design/state drift
 - [Runtime & Debug Tools](Runtime-and-Debug-Tools) — runtime infrastructure that AI debug sessions use
 - [Spec-First Workflow](Spec-First-Workflow) — the human-driven counterpart to this workflow
 - [Generator Overview](Generator-Overview) — what the generator covers so AI does not have to

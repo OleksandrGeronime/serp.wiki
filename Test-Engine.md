@@ -240,8 +240,47 @@ See `serp-demo/component_test/` in the [serp-demo](https://github.com/OleksandrG
 
 ---
 
+## Generated Tests from Sequence Diagrams
+
+Everything above is for tests you write by hand. The generator can also produce real, runnable component tests directly from **sequence diagrams** — `specs/services/<group>/<service>/sequences/*.suml` — the same `serp::TestRunner` machinery underneath, but the fixture, mocks, and assertions are all generated, not written.
+
+A sequence diagram is a behavioral contract: one trigger (a method call, an incoming notification, or a property change), participants classified as the component-under-test, a mocked dependency, or an external actor, and an ordered message exchange between them — including `precondition ... end` setup blocks for steps that establish state before the actual trigger being tested:
+
+![A generated sequence test's source diagram](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-sequence-diagram.png)
+
+For each service, the generator emits, as a sibling tree — not mixed in with your own hand-written tests — under `gen/tests/services/<group>/<service>/`:
+
+- **`<Service>Fixture.hpp`/`.cpp`** — one shared `<Service>Test : public ::testing::Test` fixture: a `serp::TestRunner`, one generated `<Dep>Mock` per `uses:` dependency (each dependency interface's static `create()` factory is overridden to return the mock — that's the dependency-injection point), and the real hand-written `src/` class as the component under test.
+- **one `<trigger>Test.cpp` per sequence file** (e.g. `playTest.cpp`, `nextTest.cpp`) — one or more `TEST_F(<Service>Test, <scenario_name>)` blocks that drive the CUT and assert the **full ordered message sequence** via `TestRunner::expect(...)`, not just the final return value.
+
+```cpp
+TEST_F(CarMediaManagerTest, play_granted_fresh_play)
+{
+    mCUT->Init()->getValue();
+    mCUT->PlaybackChanged.connect([this](const PlaybackState& state, const std::optional<TrackInfo>& track) {
+        mTestRunner->receive("PlaybackChanged.connect", state, track);
+    });
+
+    auto reply = mCUT->Play("track_01");
+
+    mTestRunner->expect(_CL_, "CarAudioManager::requestFocus(CarMediaManager, 0", FocusDecision::granted, serp::CheckType::START);
+    mTestRunner->expect(_CL_, "PlaybackChanged.connect(", {}, serp::CheckType::START);
+    // ...
+}
+```
+
+A real GTest executable + `add_test()` is generated per service (previously the target was always a library, never runnable directly), and every service now unconditionally links `Serp::command` and globs a user-owned `commands/` folder for [Command](Commands)-backed sequence implementations.
+
+**Turning it off:** the [SERP AI Settings](SERP-AI-Sessions#serp-ai-settings) toggle **"Generate tests during generation"** (and the equivalent checkbox in SERP AI Configuration) controls whether this runs at all — disabling it passes `--no-sequence-tests` to generation.
+
+Drift between a diagram's trigger and the real interface member is a warning (`SERP070`) during `validate`, not a hard error — it only becomes a hard error at `generate-workspace` time.
+
+---
+
 ## See Also
 
 - [Services and Lifecycle](Services-and-Lifecycle) — lifecycle callbacks that `TestRunner` drives
 - [Methods](Methods) — method signatures your tests call
 - [Runtime and Debug Tools](Runtime-and-Debug-Tools) — interactive debugging complement to automated tests
+- [Explorer](Explorer) — where generated (`gen`) and manual tests show up per service
+- [Implementation Runs](Implementation-Runs) — the `service-implementation`/`sequence-implementation` workflows that these generated tests validate against

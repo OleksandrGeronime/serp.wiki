@@ -101,6 +101,8 @@ The historical SERP pillars map directly to this model:
 | [Quick Start](Quick-Start) | From zero to running generated service in ~15 minutes |
 | [Installation](Installation) | Homebrew (macOS) and `.deb` (Ubuntu/Debian) install instructions |
 | [AI-Driven Development](AI-Driven-Development) | The SERP development model: scoped agents, generated infrastructure, runtime investigation |
+| [SERP AI Sessions](SERP-AI-Sessions) | Session kinds, agent backends (Claude Code / Codex), MCP tools |
+| [Design Contracts](Design-Contracts) | Durable, approved design blocks — and batch [Implementation Runs](Implementation-Runs) that turn them into spawned sessions across the whole project |
 | [Spec-First Workflow](Spec-First-Workflow) | Human and AI workflow around specs, validation, regeneration, build, and run |
 | [Architecture Language](SerpIDL-Overview) | SerpIDL reference: interfaces, types, service and deployment specs |
 | [Code Generator](Generator-Overview) | `serpgen` commands, workspace layout, regeneration workflow |

@@ -8,6 +8,8 @@
 **The Development Model**
 - [[AI-Driven Development|AI-Driven-Development]]
 - [[SERP AI Sessions|SERP-AI-Sessions]]
+- [[Design Contracts|Design-Contracts]]
+- [[Implementation Runs|Implementation-Runs]]
 - [[Spec-First Workflow|Spec-First-Workflow]]
 
 **Architecture Language**

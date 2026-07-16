@@ -90,4 +90,4 @@ The runtime debug backend is compiled into the process only when the project is 
 
 - [Build Profiles](Build-Profiles) — Enable the runtime backend and select the transport
 - [Architecture Dashboard](Architecture-Dashboard) — Navigate to services and open the inspector
-- [SERP AI Sessions](SERP-AI-Sessions) — AI sessions can also invoke runtime methods via the `serp_runtime_call` MCP tool
+- [SERP AI Sessions](SERP-AI-Sessions) — AI sessions can also invoke runtime methods via the `serp.runtime.call` MCP tool

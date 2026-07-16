@@ -56,6 +56,10 @@ tests/                                 # Your test code
 scripts/                               # build.sh, run.sh, etc.
 ```
 
+## Version Files
+
+Every generated deployment also gets a `SerpVersion.hpp` (product version, read from a `VERSION` file at the workspace root — auto-created as `0.0.0` on first generation, never overwritten after) and a `SerpBuildInfo.hpp` (git short-hash + dirty flag, re-stamped on every build, not just configure). Both are exposed at runtime via the `System.GetVersion`/`System.ListInterfaceVersions` methods — see [Runtime & Debug Tools](Runtime-and-Debug-Tools#built-in-systems-methods).
+
 ## Service Inheritance Chain
 
 Every service follows the same four-layer inheritance pattern:
