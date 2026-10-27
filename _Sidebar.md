@@ -1,46 +1,50 @@
 ## SERP Wiki
 
-**Getting Started**
+**Start**
 - [[Home]]
 - [[Quick Start|Quick-Start]]
 - [[Installation]]
-
-**The Development Model**
-- [[AI-Driven Development|AI-Driven-Development]]
-- [[SERP AI Sessions|SERP-AI-Sessions]]
-- [[Design Contracts|Design-Contracts]]
-- [[Implementation Runs|Implementation-Runs]]
+- [[Core Concepts|Core-Concepts]]
 - [[Spec-First Workflow|Spec-First-Workflow]]
 
-**Architecture Language**
+**Architecture & Specs**
 - [[SerpIDL Overview|SerpIDL-Overview]]
+- [[Workspace Root|Workspace-Root]]
 - [[Interfaces]]
 - [[Type System|Type-System]]
-- [[Workspace Root|Workspace-Root]]
 - [[Service Specs|Service-Specs]]
 - [[Deployment Specs|Deployment-Specs]]
+- [[Design Contracts|Design-Contracts]]
 
-**Code Generator**
+**Generation & Products**
 - [[Generator Overview|Generator-Overview]]
 - [[Generated Code Layout|Generated-Code-Layout]]
+- [[Product Targets|Product-Targets]]
+- [[HMI]]
+- [[External Adapters|External-Adapters]]
+- [[Service Ownership|Service-Ownership]]
 - [[Deployment Configurations|Deployment-Configurations]]
 - [[Lifecycle Backends|Lifecycle-Backends]]
 - [[CMake Integration|CMake-Integration]]
 
-**Framework Internals**
-- [[Core Concepts|Core-Concepts]]
+**Runtime**
 - [[Services & Lifecycle|Services-and-Lifecycle]]
 - [[Methods]]
 - [[Properties]]
 - [[Notifications]]
-- [[Timers & Watchdog|Timers-and-Watchdog]]
-- [[Promises & Async|Promises-and-Async]]
 - [[Streams]]
+- [[Promises & Async|Promises-and-Async]]
+- [[Timers & Watchdog|Timers-and-Watchdog]]
 - [[Commands]]
+- [[Transports]]
 - [[Logging]]
 - [[Test Engine|Test-Engine]]
-- [[Transports]]
 - [[Runtime & Debug Tools|Runtime-and-Debug-Tools]]
+
+**SERP AI**
+- [[AI-Driven Development|AI-Driven-Development]]
+- [[SERP AI Sessions|SERP-AI-Sessions]]
+- [[Implementation Runs|Implementation-Runs]]
 
 **VS Code Plugin**
 - [[Plugin Overview|Plugin-Overview]]

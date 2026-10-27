@@ -88,7 +88,7 @@ When writing a `CMakeLists.txt` for a service executable, link the transport tha
 In a `serpgen`-managed project, you typically do not write deployment `CMakeLists.txt` files by hand. `serpgen generate-workspace` generates one per process:
 
 ```
-gen/deployments/multiprocess_dbus/
+<gen_dir>/deployments/multiprocess_dbus/
   car_service_app/
     CMakeLists.txt      # Generated — includes find_package(Serp) and links correct targets
   climate_hal_app/
@@ -100,15 +100,15 @@ The generated files call `find_package(Serp REQUIRED)`, define an executable fro
 The top-level project `CMakeLists.txt` includes the generated deployment directories:
 
 ```cmake
-add_subdirectory(gen/deployments/multiprocess_dbus/car_service_app)
-add_subdirectory(gen/deployments/multiprocess_dbus/climate_hal_app)
+add_subdirectory(<gen_dir>/deployments/multiprocess_dbus/car_service_app)
+add_subdirectory(<gen_dir>/deployments/multiprocess_dbus/climate_hal_app)
 ```
 
 Do not hand-edit generated `CMakeLists.txt` files — they are regenerated on every `serpgen` run. If you need to customize the build, use variables or hooks in the top-level `CMakeLists.txt` that the generated files pick up.
 
 ## Minimum CMake Version
 
-SERP requires CMake 3.16 or later for `target_link_libraries` with modern imported targets and `find_package` config mode.
+SERP requires CMake 3.22 or later.
 
 ## Related Pages
 

@@ -88,11 +88,12 @@ class PlayerService : public PlayerServiceBase {
 // Subscriber — DisplayService listens
 class DisplayService : public DisplayServiceBase {
 protected:
-    void onInitialize() override {
+    void onInit(const std::function<void(serp::Service::Status)> reply) override {
         m_trackConn = m_player.trackChanged.connect([this](std::string track, int id) {
             // Called on DisplayService's EventLoop
             showTrack(track, id);
         });
+        reply(serp::Service::Status::SUCCESSFUL);
     }
 
 private:

@@ -1,167 +1,75 @@
 # Core Concepts
 
-This page covers the mental models that underpin SERP. Understanding these will make the generated code, the workspace layout, the deployment model, and the AI session model straightforward rather than mysterious.
+SERP separates decisions from mechanics. Specs describe the system; the framework owns reusable runtime behavior; the generator owns deterministic glue; product repositories own business behavior and platform-specific extensions.
 
-SERP is built around a simple engineering constraint: AI can be useful in large C++ systems only when the work is bounded by explicit contracts. The framework turns architecture into specs, specs into generated infrastructure, and services into isolated implementation scopes.
+## One source of architectural truth
 
-The historical SERP name still describes the system:
+`specs/serp.sidl` composes the workspace:
 
-| Pillar | Core idea |
-|---|---|
-| **Service** | A bounded implementation unit with a typed interface and isolated event loop. |
-| **Event** | The observable behavior surface: calls, properties, notifications, streams, timers, and watchdogs. |
-| **Runtime** | Development-time inspection and control of running services. |
-| **Platform** | Generation, transports, deployment, lifecycle, logging, testing, IDE tooling, and AI session enforcement. |
+- interface contracts and shared types;
+- service implementations and their `uses` dependencies;
+- deployment topology and transport selection;
+- HMI components and renderer templates;
+- native product targets and their external paths.
 
----
+Related `.sidl`, `.suml`, HMI, target, and PAL files refine those declarations. `serpgen validate` builds one IR and rejects inconsistent names, dependencies, transports, ownership, layouts, and providers before code generation.
 
-## Spec-First Development
+## Ownership boundaries
 
-To automate anything reliably — especially with AI — you need to describe it precisely first. In SERP, that description is the spec, and everything else follows from it.
-
-SERP starts with contracts, not implementations.
-
-You write service interfaces in **SerpIDL** — a typed interface definition language. The code generator reads those specs and produces a complete C++ skeleton. You write business logic into the stubs it creates.
-
-```
-specs/serp.sidl   →   serpgen   →   gen/   →   src/ (your code)
-    (contract)      (generator)   (skeleton)   (implementation)
-```
-
-The spec is the single source of truth for method signatures, argument types, events, and properties. If you want to change an interface, you change the spec and regenerate — you never edit the generated files directly.
-
-**Practical rule:** `gen/` is disposable. `src/` is yours.
-
-For AI-driven development, this rule is more than convenience. It defines the boundary between deterministic infrastructure and implementation judgment. AI sessions operate where judgment is needed; generated code covers the repeatable wiring.
-
----
-
-## Service-Oriented Architecture
-
-Isolated event loops enforce a hard constraint: a service cannot accidentally share state with another. This boundary is what makes services independently implementable — and what makes parallel AI sessions safe by construction.
-
-Each SERP service:
-
-- Runs on its own named **event loop** (single-threaded)
-- Exposes a typed **interface** to other services
-- Receives calls through a generated **dispatch table**
-- Has no shared mutable state with other services
-
-Cross-service calls are typed method invocations on interface pointers. There are no global variables, no shared queues, and no direct thread handoffs between services. The framework enforces this boundary at the generated code level.
-
-```
-┌───────────────────────────┐     ┌───────────────────────────┐
-│  Service A (EventLoop A)  │     │  Service B (EventLoop B)  │
-│                           │     │                           │
-│  IBar* bar_;              │────►│  BarBase (dispatch)       │
-│                           │     │          │                │
-│  bar_->doSomething(x, cb) │     │          ▼                │
-│                           │     │  BarImpl::doSomething     │
-│                           │     │  (your code)              │
-└───────────────────────────┘     └───────────────────────────┘
-```
-
-The event loop guarantees that a service's methods execute one at a time. You do not need locks inside a service implementation.
-
----
-
-## Transport Abstraction
-
-Deployment topology is an architectural decision, not a code decision. Transport abstraction enforces this separation — service code never knows whether its neighbor is in the same process or on a remote machine over DBus or gRPC.
-
-The same service code works with multiple transport backends:
-
-| Backend | Description | Use case |
+| Location | Owner | Rule |
 |---|---|---|
-| **inprocess** | Direct function calls, no IPC | Monolith builds, unit tests |
-| **DBus** | Linux D-Bus IPC | Multiprocess on Linux |
-| **POSIX** | Unix Domain Socket IPC | Portable multiprocess with no external dependencies |
-| **gRPC** | gRPC over network sockets | Portable multiprocess, cross-machine |
+| `specs/**` | architecture/product | Source of truth; change structure here. |
+| `<gen_dir>/**` | generator | Disposable core/deployment/HMI output. Never hand-edit. |
+| `<target>/build/gen/**` | target generator | Disposable Swift/Kotlin/JNI/C ABI/project output. |
+| `src/**` | product implementation | Hand-written services, adapters, HMI extensions, and native hooks. |
+| `tests/**` | product + generated test scaffolding | Product evidence is preserved; bounded generated suites use dedicated subtrees. |
+| `scripts/**` | generator operation boundary | In generated product targets these are replaced deliberately. |
 
-The transport is selected in the deployment spec, not in the service code. A service never calls `DBus::send(...)` or `gRpc::call(...)`. It calls `bar_->doSomething(x, cb)` — the generated adapter translates that into the right wire protocol.
+For current flat SerpIDL workspaces, a concrete service is `src/services/<group>/<Service>/<Service>.hpp/.cpp` and directly derives the generated `<Service>Base`. There is no generated default-concrete or `Impl` tier.
 
-This means you can develop and test entirely in a monolith (fast, debuggable, no IPC setup) and then deploy the same binary set over DBus or gRPC without touching a single line of service code.
+## Service and event model
 
----
+Every service owns an event loop. Calls cross loop or process boundaries through the same typed contract. A service exposes methods, properties, notifications, client/server streams, lifecycle hooks, timers, watchdogs, promises, and commands.
 
-## Code Generation Guarantees
+Service implementation code does not know whether its peer is in the same process, on DBus, on a POSIX socket, or over gRPC. Deployment specs choose that topology.
 
-When something can be derived from the spec, it should be generated — not written by humans or AI. The generator takes responsibility for the entire deterministic layer: transport adapters, dispatch tables, process entry points, CMake wiring. What remains in `src/` is business logic: the only part that genuinely requires implementation judgment.
+## Deployments versus product targets
 
-Running `serpgen generate-workspace` follows these rules without exception:
+A **deployment** groups services into processes and chooses connections/transports. A **product target** projects one deployment into an external platform application such as iOS, Android, or AAOS.
 
-- Everything under `gen/` is **always overwritten**.
-- Everything under `src/` is **never touched**.
-
-The generated inheritance chain for each service is:
-
-```
-IFoo                   (gen/interfaces/IFoo.h)
-  └── FooBase          (gen/base/FooBase.h/.cpp)
-        └── Foo        (gen/services/Foo.h/.cpp — generated once, then left alone*)
-              └── FooImpl   (src/components/foo/FooImpl.h/.cpp — yours)
+```text
+services + deployment ──► host process binaries
+          │
+          └─────────────► iOS / Android / AAOS product target
+                           (native bridge, UI, scripts, platform project)
 ```
 
-| Class | Location | Who writes it | Regenerated? |
-|---|---|---|---|
-| `IFoo` | `gen/interfaces/` | `serpgen` | Yes, every time |
-| `FooBase` | `gen/base/` | `serpgen` | Yes, every time |
-| `Foo` | `gen/services/` | `serpgen` | Yes, every time |
-| `FooImpl` | `src/components/foo/` | You | Never |
+Toolchains answer “how is C++ compiled?” Product targets answer “what external application consumes this deployment?” They are separate concepts.
 
-`IFoo` is a pure virtual interface. `FooBase` provides the wiring: it connects the transport adapter to the virtual methods, handles serialization, and manages the event loop integration. `Foo` is a thin default implementation (may be a no-op stub or a generated starting point). `FooImpl` is where you write business logic — it inherits from `Foo` and overrides only the methods you care about.
+## External adapters
 
----
+An adapter contract separates a portable interface from platform-owned providers. Resolution is explicit through adjacent `.pal.yaml` metadata and target inheritance; SERP never guesses that a desktop implementation is valid on mobile. See [External Adapters](External-Adapters).
 
-## The Runtime is Engineering-Only
+## HMI as a semantic contract
 
-SERP includes a debug registry (`Serp::runtime`) that lets you call any registered service method by name at runtime, inspect properties, and inject test signals. This is exposed through the VS Code plugin and through `serpgen` tooling.
+HMI 4 composes screens, presentations, profiles, navigation, actions, and state into one backend-neutral model. LVGL, SwiftUI, Compose, and console renderers consume the same semantics and layout engine. Target overlays adapt a core HMI without forking its source contract.
 
-**The runtime registry is disabled in release builds.**
+## Restartable service groups
 
-It exists to make development and debugging fast — you can poke a running service without writing a dedicated client. It must never be used in production code paths. If your production code calls `Serp::runtime::invoke(...)`, that is a bug.
+A `<<host>>` service may own groups of services and recreate them as one generation. Callers see explicit `GROUP_STOPPED` errors while a group is unavailable and observe `serp.group.changed` transitions. This models switchable/recoverable subsystems without process-global singletons or product-specific restart glue.
 
----
+## Runtime observability
 
-## Deployment is a Separate Concern
+Debug builds can expose generated methods through runtime adapters and the target debug bridge. The VS Code Inspector and AI tools use the same API to list and invoke methods and observe results. Release product builds gate the debug bridge behind `NDEBUG`.
 
-The same service codebase should produce a monolith for development, a DBus-distributed system for Linux production, and a gRPC-distributed system for macOS — without touching a single line of service code. Deployment is a spec-level decision, not a code-level one.
+## Durable AI work
 
-A SERP workspace produces multiple build targets from the same service codebase:
+SERP AI does not treat completion as a chat outcome. Approved design/state entries materialize explicit work units. A task executes numbered agent and system steps, stores evidence, checkpoints progress, and reaches `validated` only after deterministic validation. Sessions remain bounded by the same ownership map used by the generator.
 
-- **Monolith**: all services in one process, inprocess transport
-- **Per-process binaries**: one process per service (or per service group), DBus or gRPC transport
+## See also
 
-Which services run in which processes, and which transport connects them, is specified in the deployment section of `serp.sidl`. The service implementation code is identical across all deployment targets.
-
-```
-specs/serp.sidl
-  ├── service Calculator { ... }     ← interface and behavior
-  └── deployment monolith {          ← where and how it runs
-        process main {
-          includes: [Calculator, Console]
-          transport: inprocess
-        }
-      }
-```
-
-To add a DBus-distributed deployment, you add a second `deployment` block — no changes to `CalculatorImpl.cpp`.
-
----
-
-## Summary: How the Pieces Fit Together
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  SerpIDL spec   →  serpgen  →  gen/interfaces/IFoo.h             │
-│                                                                  │
-│   IFoo (contract)                                                │
-│     implemented by FooBase (generated wiring)                    │
-│       extended by FooImpl (your business logic)                  │
-│         consumed by BarImpl via IFoo* pointer                    │
-│           wired together in gen/mains/main_monolith.cpp          │
-│             transport connects services across processes          │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-The spec defines the contract. The generator produces the skeleton. You write the logic. The runtime connects everything. The deployment spec controls the topology.
+- [Generated Code Layout](Generated-Code-Layout)
+- [Product Targets](Product-Targets)
+- [HMI](HMI)
+- [Service Ownership](Service-Ownership)
+- [AI-Driven Development](AI-Driven-Development)

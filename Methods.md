@@ -27,7 +27,7 @@ class serp::Call;
 
 ## Registering a Handler
 
-Use `setHandler()` to bind an implementation lambda to a call. This is typically done in `onInitialize()` or the service constructor via the generated base class:
+Use `setHandler()` to bind an implementation lambda to a low-level call. Generated service bases normally perform this wiring and dispatch to the product's generated `on<Method>` override; product code should not re-register generated handlers.
 
 ```cpp
 greet.setHandler([this](std::string msg) {

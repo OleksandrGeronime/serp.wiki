@@ -1,172 +1,49 @@
 # Services and Lifecycle
 
-## Overview
+A SERP service is a bounded implementation object with its own event loop, typed dependencies, and asynchronous lifecycle. Generated entries create services in dependency order; product code implements only the service hooks and behavior.
 
-SERP applications are built from **services** — self-contained units of functionality that run on dedicated threads. The `serp::App` singleton owns all event loops, manages service registration, and coordinates the lifecycle of every service in the process.
+## Event-loop ownership
 
----
+Service-owned state is accessed on the service's event loop. Generated method handlers, property/notification delivery, promise continuations, and timers dispatch through the appropriate loop. Do not block a service loop with `getValue()` or long synchronous I/O; blocking waits belong in external test/console/process orchestration code.
 
-## serp::App
+`App::adoptCurrentThreadAsEventLoop` supports runtimes whose UI/platform loop must stay on the caller thread.
 
-`serp::App` is the process-level singleton. It:
+## Lifecycle hooks
 
-- Creates and owns all `EventLoop` instances
-- Registers services and manages their dependencies
-- Drives the lifecycle state machine for all services
-- Blocks the main thread in `run()` until shutdown is requested
-
-**Startup pattern:**
+Current generated services override asynchronous hooks:
 
 ```cpp
-int main(int argc, char** argv) {
-    return serp::App::instance().run(argc, argv);
+void MyService::onInit(const std::function<void(serp::Service::Status)> reply)
+{
+    // acquire resources and subscribe to dependencies
+    reply(serp::Service::Status::SUCCESSFUL);
+}
+
+void MyService::onDeinit(const std::function<void(serp::Service::Status)> reply)
+{
+    // stop timers and release resources
+    reply(serp::Service::Status::SUCCESSFUL);
 }
 ```
 
-Service registration is handled in the generated `main.cpp`. You do not typically call `App` APIs directly in service code.
+Always call the reply exactly once, including after successful cleanup. Generated base defaults log and reply successfully, so a service only overrides the hooks it needs.
 
----
+## Generated composition
 
-## serp::Service
+The deployment entry constructs each concrete `src/services/<group>/<Service>/<Service>` class with the generated typed dependencies, initializes it, and wires transports/runtime exposure. Do not manually register services or edit generated `main.cpp` files.
 
-`serp::Service` is the base class for all application services. Each service is permanently bound to a named `EventLoop` (a single background thread). All methods and callbacks on a service execute on that thread — no additional locking is required for service-owned state.
+## Dependencies
 
-**Constructor signature:**
+`uses:` in the service spec becomes constructor-injected typed interface references. Dependencies determine creation order but do not permit a service to synchronously wait on another service's event loop.
 
-```cpp
-serp::Service(serp::EventLoop& loop, std::string name);
-```
+## Restartable groups
 
-| Parameter | Description |
-|-----------|-------------|
-| `loop` | The `EventLoop` this service is bound to. Injected by the framework. |
-| `name` | Human-readable name used in logs and diagnostics. |
+Ordinary process lifetime initializes/deinitializes all top-level services. For a subsystem that must be recreated while its host stays alive, use [Service Ownership](Service-Ownership). A host owns `ServiceGroup` factories and each start creates a new observable generation.
 
----
+## Related pages
 
-## Lifecycle Phases
-
-Every service passes through five phases in order:
-
-```
-Created ──► Initializing ──► Initialized ──► Deinitializing ──► Deinitialized
-```
-
-| Phase | Description |
-|-------|-------------|
-| **Created** | Service object has been constructed. No I/O or cross-service calls. |
-| **Initializing** | `onInitialize()` is executing. Resources may be acquired; dependencies are available. |
-| **Initialized** | Service is fully operational. Handles calls, fires notifications, processes timers. |
-| **Deinitializing** | `onDeinitialize()` is executing. Resources should be released. |
-| **Deinitialized** | Service is shut down. The process may exit. |
-
-The framework guarantees:
-- `onInitialize()` is always called before the service handles any external requests.
-- `onDeinitialize()` is always called before the process exits, even on graceful shutdown signals.
-- Both callbacks execute on the service's own `EventLoop`.
-
----
-
-## Key Overrides
-
-### `onInitialize()`
-
-Called when the framework is ready for the service to start. Use this to:
-
-- Connect to hardware or external resources
-- Register timer callbacks
-- Subscribe to properties and notifications from other services
-
-```cpp
-void onInitialize() override {
-    m_timer = serp::Timer::create(eventLoop(), std::chrono::seconds(1), [this]() {
-        pollStatus();
-    });
-    m_timer->start();
-}
-```
-
-### `onDeinitialize()`
-
-Called during shutdown. Use this to:
-
-- Stop timers
-- Close connections
-- Release acquired resources
-
-```cpp
-void onDeinitialize() override {
-    if (m_timer) {
-        m_timer->stop();
-    }
-}
-```
-
----
-
-## Thread Binding
-
-Every service is bound to exactly one `EventLoop`. The framework enforces this binding:
-
-- All `serp::Call` handlers registered on a service execute on its loop.
-- `serp::Property::mutate()` dispatches writes to the owning service's loop.
-- `serp::Notification::connect()` delivers events on the subscriber's loop.
-- Timer callbacks fire on the loop they were created with.
-
-This model eliminates data races for service-owned state without requiring explicit mutexes.
-
----
-
-## Minimal Service Example
-
-```cpp
-#include <serp/service.h>
-
-class MyService : public serp::Service {
-public:
-    MyService(serp::EventLoop& loop)
-        : serp::Service(loop, "MyService") {}
-
-protected:
-    void onInitialize() override {
-        // Acquire resources, start timers, subscribe to other services
-    }
-
-    void onDeinitialize() override {
-        // Release resources, stop timers
-    }
-
-private:
-    // Service-owned state — safe to access without locking
-    int m_counter = 0;
-};
-```
-
----
-
-## Service Registration
-
-Services are registered in the generated `main.cpp`. The framework resolves construction order based on declared dependencies:
-
-```cpp
-// Generated main.cpp (do not edit by hand)
-int main(int argc, char** argv) {
-    auto& app = serp::App::instance();
-
-    app.registerService<MyService>();
-    app.registerService<OtherService>();
-
-    return app.run(argc, argv);
-}
-```
-
-The code generator derives this file from the SerpIDL composition definition. Manual edits are overwritten on the next generation pass.
-
----
-
-## See Also
-
-- [Methods](Methods) — typed inter-service calls
-- [Properties](Properties) — shared typed state with change notification
-- [Notifications](Notifications) — one-shot event broadcasts
-- [Timers and Watchdog](Timers-and-Watchdog) — scheduled and safety callbacks
+- [Service Specs](Service-Specs)
+- [Methods](Methods)
+- [Properties](Properties)
+- [Promises & Async](Promises-and-Async)
+- [Service Ownership](Service-Ownership)

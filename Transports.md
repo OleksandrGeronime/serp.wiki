@@ -6,7 +6,7 @@ SERP services are transport-agnostic. The same C++ service implementation compil
 
 ## How It Works
 
-The code generator produces transport adapter files under `gen/adapters/`. These files contain all the serialization, dispatch, and stub/proxy glue for the selected backend. When you switch transports, you switch which adapter is compiled — not which service code runs.
+The code generator produces transport adapter files under `<gen_dir>/adapters/`. These files contain all the serialization, dispatch, and stub/proxy glue for the selected backend. When you switch transports, you switch which adapter is compiled — not which service code runs.
 
 ```
 specs/serp.sidl (composition: select transport per connection)
@@ -14,10 +14,10 @@ specs/serp.sidl (composition: select transport per connection)
          ▼
      serpgen
          │
-         ├──► gen/adapters/inprocess/   direct shared_ptr calls
-         ├──► gen/adapters/dbus/        sdbus-c++ adapter + proxy
-         ├──► gen/adapters/grpc/        proto stubs + gRPC channel
-         └──► gen/adapters/posix/       POSIX UDS adapter + proxy
+         ├──► <gen_dir>/adapters/inprocess/   direct shared_ptr calls
+         ├──► <gen_dir>/adapters/dbus/        sdbus-c++ adapter + proxy
+         ├──► <gen_dir>/adapters/grpc/        proto stubs + gRPC channel
+         └──► <gen_dir>/adapters/posix/       POSIX UDS adapter + proxy
 ```
 
 ---

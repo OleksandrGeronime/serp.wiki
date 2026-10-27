@@ -21,7 +21,7 @@ Vehicle domains (chassis, HVAC, driving, body…) become independent SERP servic
 If one vehicle domain needs data from another — VehicleHvac reading engine state, for example — it uses a generated SERP Method: typed, thread-safe, and backed by whatever transport the deployment uses. No shared globals, no hand-rolled IPC.
 
 **Clear generated / hand-written boundary**
-`gen/` is regenerated freely; `src/` is never touched by the generator. The structural separation is enforced by the toolchain, not by convention. There is no ambiguity about what is infrastructure and what is business logic.
+`<gen_dir>/` is regenerated freely; `src/` is never touched by the generator. The structural separation is enforced by the toolchain, not by convention. There is no ambiguity about what is infrastructure and what is business logic.
 
 **Runtime inspection of a live VHAL**
 The SERP runtime lets you call service methods and read property values on a running VHAL process via gRPC or the command line — without rebuilding or adding debug code. If CarService is not seeing an expected value, you can inspect the service state directly.

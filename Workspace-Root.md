@@ -1,116 +1,64 @@
 # Workspace Root
 
-The `serp.sidl` file is the project entry point for `serpgen`. Every `serpgen` command takes a `-w` argument pointing at this file. It names the project, declares where specs live, and lists the deployments to generate.
+`specs/serp.sidl` is the composition root for a current SERP workspace. It names the product, imports interface/service/deployment trees, defines generator paths, and declares optional native product targets.
 
-## Format
+## Representative structure
 
 ```yaml
 root:
-  version:
-    major: 1
-    minor: 0
-  name: MyProject
-  namespace: com.mycompany.myproject
+  name: Radio
+  version: 1.4.0
 
 interface_dirs:
-  - specs/interfaces
-  - specs/common
-
+  - interfaces
 service_dirs:
-  - specs/services
-
+  - services
 deployments:
-  - specs/deployments/monolith.sidl
-  - specs/deployments/multiprocess_dbus.sidl
+  - deployments/host.sidl
+  - deployments/app.sidl
 
 paths:
-  src: src
-  gen: gen
-  scripts: scripts
-  tests: tests
-  build: build
+  gen: ../build/gen
+
+targets:
+  ios:
+    platform: ios
+    deployment: app
+    path: ../../radio-ios
+  android:
+    platform: android
+    deployment: app
+    path: ../../radio-android
 ```
 
-## Field Reference
+Paths are resolved relative to the spec file that declares them. Use project-relative locations and keep the root portable; the validator rejects generated or persisted host-specific absolute paths.
 
-### `root`
+## Important fields
 
-| Field | Description |
+| Field | Purpose |
 |---|---|
-| `root.name` | Project name. Used in generated code namespaces and CMake target names. |
-| `root.namespace` | C++ namespace prefix applied to all generated code (e.g. `com.mycompany.myproject`). |
-| `root.version.major` | Breaking change version for the project as a whole. |
-| `root.version.minor` | Backwards-compatible version increment. |
+| `root.name` | Product name and generated C++ namespace. |
+| `root.version` | Product/native package version; required when targets are declared. |
+| `interface_dirs` | Directories containing interface contracts. |
+| `service_dirs` | Directories containing service/HMI/external specs. |
+| `deployments` | Deployment specifications included in the workspace. |
+| `paths.gen` | Core generated output directory; defaults to `gen`. |
+| `targets` | External iOS/Android/AAOS applications generated from deployments. |
 
-### `interface_dirs`
+The root does not contain target-side duplicate specs. Platform ambiguity belongs under `specs/targets/<id>/`; the service/HMI contract stays in the core workspace.
 
-A list of directories that `serpgen` scans recursively for `*.sidl.yaml` / `*.sidl.yml` files. Both interface contracts and shared common type files go here.
+## Commands
 
-```yaml
-interface_dirs:
-  - specs/interfaces    # service interface contracts
-  - specs/common        # shared enums and structs
-```
-
-### `service_dirs`
-
-A list of directories `serpgen` scans for service spec `*.sidl` files (not to be confused with interface files).
-
-```yaml
-service_dirs:
-  - specs/services
-```
-
-### `deployments`
-
-An explicit list of deployment spec files. Unlike `interface_dirs` and `service_dirs`, this is not a directory scan — each deployment file is listed individually so the set of generated deployments is explicit and predictable.
-
-```yaml
-deployments:
-  - specs/deployments/monolith.sidl
-  - specs/deployments/multiprocess_dbus.sidl
-  - specs/deployments/multiprocess_grpc.sidl
-```
-
-### `paths`
-
-Overrides for the directory layout `serpgen` uses for input and output. The defaults match the conventional project structure, so this section is optional unless you need a non-standard layout.
-
-| Key | Default | Description |
-|---|---|---|
-| `src` | `src` | User-owned source directory (never written by `serpgen`) |
-| `gen` | `gen` | Generated code output directory |
-| `scripts` | `scripts` | Build and run scripts |
-| `tests` | `tests` | Test code |
-| `build` | `build` | CMake build output |
-
-## Common serpgen Commands
-
-**Validate all specs without generating any code:**
 ```bash
 serpgen validate -w specs/serp.sidl
-```
-
-Run this in CI or before committing spec changes. It catches type mismatches, missing references, and malformed YAML.
-
-**Generate code for all deployments:**
-```bash
 serpgen generate-workspace -w specs/serp.sidl
+serpgen generate-target -w specs/serp.sidl --dry-run
+serpgen resolve-external -w specs/serp.sidl
 ```
 
-Regenerates everything under `gen/`. Safe to run at any time — `gen/` is disposable.
+## Related pages
 
-**Dump the intermediate representation as JSON:**
-```bash
-serpgen dump-ir -w specs/serp.sidl -o ir.json
-```
-
-Useful for inspecting what `serpgen` sees after loading and resolving all specs. Helpful when debugging unexpected generation output.
-
-## Related Pages
-
-- [SerpIDL Overview](SerpIDL-Overview) — file types and directory conventions
-- [Interface Specs](Interfaces) — interface contract format
-- [Service Specs](Service-Specs) — service declaration format
-- [Deployment Specs](Deployment-Specs) — process and transport config
-- [Generator Overview](Generator-Overview) — full `serpgen` CLI reference
+- [SerpIDL Overview](SerpIDL-Overview)
+- [Deployment Specs](Deployment-Specs)
+- [Product Targets](Product-Targets)
+- [Generated Code Layout](Generated-Code-Layout)

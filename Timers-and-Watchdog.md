@@ -55,17 +55,19 @@ timer->start();
 ```cpp
 class SensorService : public SensorServiceBase {
 protected:
-    void onInitialize() override {
+    void onInit(const std::function<void(serp::Service::Status)> reply) override {
         m_pollTimer = serp::Timer::create(
             eventLoop(),
             std::chrono::seconds(1),
             [this]() { pollStatus(); }
         );
         m_pollTimer->start();
+        reply(serp::Service::Status::SUCCESSFUL);
     }
 
-    void onDeinitialize() override {
+    void onDeinit(const std::function<void(serp::Service::Status)> reply) override {
         m_pollTimer->stop();
+        reply(serp::Service::Status::SUCCESSFUL);
     }
 
 private:
@@ -97,7 +99,7 @@ Timers are reference-counted via `shared_ptr`. The timer is automatically stoppe
 std::shared_ptr<serp::Timer> m_timer;
 ```
 
-Dropping the `shared_ptr` in `onDeinitialize()` is safe and will stop the timer.
+Dropping the `shared_ptr` in `onDeinit()` is safe and will stop the timer; still complete the lifecycle reply.
 
 ---
 

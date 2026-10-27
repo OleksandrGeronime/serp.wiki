@@ -98,19 +98,20 @@ serp::Property<double> temperature;
 // Owner service — writing
 class ThermostatService : public ThermostatServiceBase {
 protected:
-    void onInitialize() override {
+    void onInit(const std::function<void(serp::Service::Status)> reply) override {
         m_pollTimer = serp::Timer::create(eventLoop(), std::chrono::seconds(5), [this]() {
             double reading = m_sensor.read();
             temperature.mutate(reading);   // dispatch write on owner's EventLoop
         });
         m_pollTimer->start();
+        reply(serp::Service::Status::SUCCESSFUL);
     }
 };
 
 // Consumer service — reading and subscribing
 class DisplayService : public DisplayServiceBase {
 protected:
-    void onInitialize() override {
+    void onInit(const std::function<void(serp::Service::Status)> reply) override {
         // Read current value immediately
         double initial = m_thermostat.temperature.get();
         showTemperature(initial);
@@ -120,6 +121,7 @@ protected:
             // Called on DisplayService's EventLoop
             showTemperature(val);
         });
+        reply(serp::Service::Status::SUCCESSFUL);
     }
 
 private:

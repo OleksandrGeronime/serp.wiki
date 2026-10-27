@@ -62,7 +62,7 @@ processes:
 
 | Field | Description |
 |---|---|
-| `deployment.name` | Deployment name. Used as the directory name under `gen/deployments/`. |
+| `deployment.name` | Deployment name. Used as the directory name under `<gen_dir>/deployments/`. |
 | `deployment.version` | Version of this deployment spec. |
 | `deployment.mode` | `monolith` — all services in one process; `multiprocess` — services split across separate processes. |
 | `deployment.ipc` | IPC backend fallback: `inprocess`, `dbus`, `grpc`, or `posix`. Per-connection transport can be set via SUML arrow labels (takes priority). |
@@ -162,7 +162,7 @@ Attaching a runtime adapter to a process enables the SERP runtime console to con
 For each process defined in a multiprocess deployment, `serpgen` generates:
 
 ```
-gen/deployments/multiprocess_dbus/
+<gen_dir>/deployments/multiprocess_dbus/
   car_service_app/
     main.cpp            # Service instantiation, transport init, app.run()
     CMakeLists.txt      # Build target for this process executable

@@ -1,154 +1,103 @@
 # Quick Start
 
-This guide takes you from a fresh machine to a running generated SERP service in about 15 minutes.
-
----
+This path creates, generates, builds, tests, and runs a small SERP workspace.
 
 ## Prerequisites
 
-- macOS or Linux (Ubuntu 20.04+ / Debian 11+)
-- CMake ≥ 3.16
-- C++17 compiler (`clang++` or `g++`)
-- `serpgen` — installed as part of the `serp-dev` package
+- macOS or Ubuntu/Debian;
+- CMake 3.22+, a C++17 compiler, and Python 3;
+- the `serp-dev` package, which includes `serpgen`, headers, CMake packages, the test engine, and `serpai`.
 
----
-
-## Step 1: Install SERP Tooling
-
-Install `serp-dev` using the platform instructions in [Installation](Installation). It provides the SERP headers, CMake package, `serpgen`, test engine, and runtime debug adapters.
-
-Verify the install:
+Install it using [Installation](Installation), then verify:
 
 ```bash
 serpgen --version
+serpai --version
 ```
 
----
-
-## Step 2: Create a Workspace from Template
-
-`serpgen` ships with project templates. The `calculator_console` template creates a minimal two-service workspace — a `Calculator` service and a console client — wired up and ready to build.
+## Create a project
 
 ```bash
-serpgen template calculator_console myapp
-cd myapp
+serpgen template ./calculator --kind calculator
+cd calculator
 ```
 
-The generated workspace layout:
+Use `serpgen template --list-templates` to see installed templates. `--no-generate` creates only the scaffold.
 
-```
-myapp/
-├── specs/
-│   └── serp.sidl          # SerpIDL specification (edit this)
-├── src/
-│   └── components/        # Your implementation code lives here
-│       └── calculator/
-│           └── CalculatorImpl.cpp
-├── gen/                   # Generated — do not edit by hand
-├── CMakeLists.txt
-└── build/
+The important ownership split is:
+
+```text
+specs/                              architecture and behavior contracts
+src/services/<group>/<Service>/     product-owned C++ implementation
+tests/                              product-owned tests
+<gen_dir>/                          disposable generated code
+scripts/                            generated operation entry points
+build/                              build and generation state
 ```
 
----
+`<gen_dir>` comes from `paths.gen` in `specs/serp.sidl`; modern product workspaces commonly choose `build/gen`.
 
-## Step 3: Validate the Specs
-
-Before generating, check that the spec parses cleanly:
+## Validate and generate
 
 ```bash
 serpgen validate -w specs/serp.sidl
-```
-
-A clean spec prints no errors. Fix any reported issues before proceeding.
-
----
-
-## Step 4: Generate Code
-
-```bash
 serpgen generate-workspace -w specs/serp.sidl
 ```
 
-This writes (or overwrites) everything under `gen/`:
+Current flat SerpIDL generation produces, among other files:
 
-- `gen/interfaces/` — pure virtual `ICalculator.h` and similar
-- `gen/base/` — `CalculatorBase.h/.cpp` (dispatch, serialization wiring)
-- `gen/services/` — `Calculator.h/.cpp` (default stub, generated once)
-- `gen/mains/` — `main_monolith.cpp` and per-process entry points
-- `gen/adapters/` — transport glue
+```text
+<gen_dir>/services/<group>/<Service>/I<Service>.hpp
+<gen_dir>/services/<group>/<Service>/<Service>Base.hpp/.cpp
+<gen_dir>/deployments/<deployment>/...
+src/services/<group>/<Service>/<Service>.hpp/.cpp
+```
 
----
+The concrete source file is created as a product scaffold and is preserved afterward. Change generated signatures through specs, not by editing the base class.
 
-## Step 5: Build
+## Build and test
 
-Configure and build the monolith target:
+Generated projects include operation scripts. Prefer them because they know the selected deployment and generation state:
 
 ```bash
-cmake -S . -B build/monolith -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/monolith --parallel
+./scripts/build.sh
+./scripts/test.sh
 ```
 
-The monolith target runs all services in a single process using the inprocess transport — the fastest path for development.
-
----
-
-## Step 6: Run
+For a direct CMake build when a template documents it:
 
 ```bash
-./build/monolith/myapp_monolith
+cmake -S . -B build/dev -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/dev --parallel
+ctest --test-dir build/dev --output-on-failure
 ```
 
-You should see the console client connect to the Calculator service and execute the demo calls defined in the template.
-
----
-
-## Step 7: Implement Business Logic
-
-Open the implementation stub for the service you want to fill in:
-
-```
-src/components/calculator/CalculatorImpl.cpp
-```
-
-The stub contains empty method handlers that match the interface defined in `specs/serp.sidl`. For example:
-
-```cpp
-// In CalculatorImpl.cpp — generated stub, ready to fill in
-void CalculatorImpl::add(int32_t a, int32_t b, AddCallback callback)
-{
-    // TODO: implement
-    callback(a + b);
-}
-```
-
-Replace the `// TODO` body with real logic. The method signature and callback type are generated from the spec and must not be changed by hand — change the spec instead, then regenerate.
-
----
-
-## The Edit → Regenerate → Rebuild Cycle
-
-After changing `specs/serp.sidl` (adding methods, updating types, etc.):
+## Run
 
 ```bash
-# 1. Validate
-serpgen validate -w specs/serp.sidl
-
-# 2. Regenerate
-serpgen generate-workspace -w specs/serp.sidl
-
-# 3. Rebuild
-cmake --build build/monolith --parallel
-
-# 4. Run
-./build/monolith/myapp_monolith
+./scripts/run.sh
+./scripts/status.sh
+./scripts/logs.sh
+./scripts/stop.sh
 ```
 
-**Important:** Files in `gen/` are always regenerated and any manual edits there will be lost. Files in `src/` are never touched by `serpgen` — your implementation code survives every regeneration.
+Available scripts depend on the deployment/template. The VS Code Explorer invokes the same scripts rather than duplicating platform logic.
 
----
+## Edit loop
 
-## Next Steps
+1. Change `specs/` for contracts or topology.
+2. Run `serpgen validate`.
+3. Regenerate.
+4. Implement behavior under `src/` and tests under `tests/`.
+5. Build and run tests.
+6. Use runtime tools/logs against a Debug deployment.
 
-- Read [Core Concepts](Core-Concepts) for the mental model behind services, transports, and code generation.
-- Read [SerpIDL Overview](SerpIDL-Overview) to learn how to write and extend interface specs.
-- Check out [serp-demo](https://github.com/OleksandrGeronime/serp-demo) for a more complete example workspace.
+Never edit `<gen_dir>`. Regeneration may replace it completely. See [Generated Code Layout](Generated-Code-Layout).
+
+## Next steps
+
+- [SerpIDL Overview](SerpIDL-Overview)
+- [Product Targets](Product-Targets)
+- [HMI](HMI)
+- [VS Code Plugin](Plugin-Overview)
+- [AI-Driven Development](AI-Driven-Development)

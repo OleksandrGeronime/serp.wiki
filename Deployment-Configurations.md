@@ -193,7 +193,7 @@ serpgen generate-deployments -w specs/serp.sidl -d monolith
 serpgen generate-deployments -w specs/serp.sidl -d multiprocess_grpc
 ```
 
-Service code in `src/` does not change. Only `gen/deployments/` is affected.
+Service code in `src/` does not change. Only `<gen_dir>/deployments/` is affected.
 
 ## AAOS VHAL Integration
 
@@ -210,5 +210,5 @@ See [serp-vhal](serp-vhal) for a working example.
 - [Deployment Specs](Deployment-Specs) — full deployment spec syntax
 - [Lifecycle Backends](Lifecycle-Backends) — systemd, init.d, Android Init
 - [CMake Integration](CMake-Integration) — linking the right transport target
-- [Generated Code Layout](Generated-Code-Layout) — per-deployment directory structure in `gen/`
+- [Generated Code Layout](Generated-Code-Layout) — per-deployment directory structure in `<gen_dir>/`
 - [serp-vhal](serp-vhal) — AAOS VHAL example project

@@ -2,124 +2,77 @@
 
 **Service · Event · Runtime · Platform**
 
-SERP is a spec-bounded AI development platform for distributed C++ systems.
+SERP is a spec-first platform for building distributed C++ systems and native products with bounded AI assistance. Architecture lives in SerpIDL; `serpgen` turns it into typed C++ contracts, process wiring, transport adapters, tests, HMIs, and iOS/Android/AAOS projects; product code stays in explicit owner-controlled directories.
 
-Large C++ systems are hard for AI to modify safely when architecture lives only in code, conventions, and developer memory. An unbounded coding session can touch the wrong layer, rewrite glue, break IPC, or silently drift away from the intended service contract.
+The same model drives the runtime and the tools:
 
-SERP changes the shape of the problem. Architecture is written once in SerpIDL, then the framework derives the rest: C++ interfaces, transport adapters, process entry points, CMake wiring, deployment configurations, runtime inspection, and AI session scopes. AI works inside explicit contracts and enforced file boundaries. The unsafe infrastructure is generated or provided by the framework; the variable business logic remains editable.
-
-The historical SERP pillars map directly to this model:
-
-| Pillar | Core idea |
+| Layer | Responsibility |
 |---|---|
-| **Service** | System behavior is decomposed into isolated implementation scopes that AI agents can work on independently. |
-| **Event** | Methods, properties, notifications, streams, timers, and watchdogs are typed and observable instead of hidden in ad hoc code. |
-| **Runtime** | Running services can be inspected and driven directly, so AI debugging is based on live evidence rather than guesses. |
-| **Platform** | Code generation, deployment specs, transports, lifecycle, logging, validation, and IDE tooling form the control plane around AI work. |
+| **Specs** | Interfaces, services, deployments, HMI, product targets, external adapters, and executable scenarios. |
+| **Generator** | Deterministic infrastructure under the configured generated directory plus target-local `build/gen/`. |
+| **Product code** | Business behavior under `src/` and product tests under `tests/`; regeneration preserves both. |
+| **Runtime** | Typed methods, properties, notifications, streams, lifecycle, transports, logging, and live debug APIs. |
+| **SERP AI** | Scoped sessions and durable work-unit runs with numbered steps, validation evidence, recovery, and provenance. |
 
----
+## The development loop
 
-## How It Works
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                 SERP AI-Driven Development Loop                 │
-└─────────────────────────────────────────────────────────────────┘
-
-  requirements
-         │
-         ▼
-  specs/serp.sidl          (formal architecture contract)
-         │
-         ▼
-     serpgen validate       (contract validation)
-         │
-         ▼
-     serpgen generate       (deterministic infrastructure)
-         │
-         ├──► gen/interfaces/     IFoo.h, IBar.h …
-         │                        (pure virtual interface classes)
-         │
-         ├──► gen/base/           FooBase.h, BarBase.h …
-         │                        (generated wiring, serialization, dispatch)
-         │
-         ├──► gen/services/       Foo.h/.cpp, Bar.h/.cpp …
-         │                        (default stub implementations, generated once)
-         │
-         ├──► gen/mains/          main_monolith.cpp, main_foo.cpp …
-         │                        (process entry points per deployment target)
-         │
-         └──► gen/adapters/       transport glue (inprocess / DBus / gRPC)
-                  │
-                  ▼
-        scoped AI sessions
-        (architecture, service, HMI, debug/fix)
-                  │
-                  ▼
-         CMake build + tests
-                  │
-                  ▼
-         runtime inspection
-         (call methods, read state, observe events)
-                  │
-                  ▼
-         compiled system
-         (monolith binary or distributed set of per-service binaries)
+```text
+requirements and approved design
+              │
+              ▼
+       specs/serp.sidl
+              │
+       validate + generate
+              │
+      ┌───────┴─────────┐
+      ▼                 ▼
+<gen_dir>/          native targets/
+services/           build/gen/
+deployments/        Swift/Kotlin/JNI/C ABI
+hmi/                SwiftUI/Compose + scripts
+      │                 │
+      └───────┬─────────┘
+              ▼
+       src/ + tests/
+      (product-owned)
+              │
+       build + validate
+              │
+      runtime/debug/logs
 ```
 
----
+`<gen_dir>` is configured by `paths.gen` and is commonly `build/gen`. Native product targets always use their own gitignored `build/gen/`. Generated files are disposable; `src/`, `tests/`, and specs are authoritative.
 
-## Key Value Propositions
+## What 0.12 adds
 
-| Property | What it means |
+- Generated iOS, Android, and AAOS product targets with target-scoped build/run/device tooling.
+- Shared HMI 4 semantic model rendered by LVGL, SwiftUI, Compose, or console, with responsive layouts and target overlays.
+- Deterministic External/PAL provider resolution and target inheritance.
+- Host-owned restartable service groups with typed generation/state events.
+- One logging system from C++ through Swift and Kotlin, including rotating files and runtime level/size control.
+- Durable SERP AI task instances: explicit work units, immutable step timelines, checkpointing, recovery, focused and final validation.
+- Stable build identity and content-aware generation for fast incremental native builds.
+
+## Start here
+
+| Goal | Page |
 |---|---|
-| **Spec-bounded AI development** | Architecture sessions design the system in `specs/`. Service sessions implement business logic in isolated `src/` subtrees. Scope and context guards enforce these boundaries on every prompt and every file write. |
-| **Executable architecture contracts** | Contracts are defined once in SerpIDL. C++ types, method signatures, dispatch tables, dependency wiring, and transport adapters are generated from the same source of truth. |
-| **Generated infrastructure** | Files in `gen/` are disposable and regenerated freely. AI does not hand-write IPC glue, process entry points, CMake wiring, or lifecycle configuration. |
-| **Transport-agnostic services** | The same service code runs in-process, over DBus, over POSIX sockets, or over gRPC. Deployment topology is a spec decision, not an implementation rewrite. |
-| **Runtime-observable debugging** | The Runtime Inspector and AI debug tools can call service methods, read properties, and observe notifications in a running deployment. |
-| **Parallel implementation by design** | Service boundaries, generated contracts, and hard write scopes let multiple AI sessions implement different parts of the system without colliding. |
+| Install and build a first workspace | [Installation](Installation), [Quick Start](Quick-Start) |
+| Understand the architecture | [Core Concepts](Core-Concepts), [Spec-First Workflow](Spec-First-Workflow) |
+| Generate native applications | [Product Targets](Product-Targets), [HMI](HMI) |
+| Integrate platform code | [External Adapters](External-Adapters) |
+| Model restartable subsystems | [Service Ownership](Service-Ownership) |
+| Work with generated files | [Generator Overview](Generator-Overview), [Generated Code Layout](Generated-Code-Layout) |
+| Use AI orchestration | [AI-Driven Development](AI-Driven-Development), [SERP AI Sessions](SERP-AI-Sessions), [Implementation Runs](Implementation-Runs) |
+| Inspect a running system | [Runtime & Debug Tools](Runtime-and-Debug-Tools), [Logging](Logging) |
+| Use the editor | [VS Code Plugin](Plugin-Overview), [Explorer](Explorer), [Architecture Dashboard](Architecture-Dashboard) |
 
----
+## Example projects
 
-## Why This Is Different From Ordinary AI Coding
-
-| Ordinary AI coding | SERP AI-driven development |
-|---|---|
-| AI reads a large codebase and infers architecture from scattered implementation details. | AI starts from SerpIDL contracts that explicitly describe services, dependencies, data types, and deployments. |
-| AI may edit build glue, IPC code, lifecycle code, or unrelated services. | AI works inside role-scoped write boundaries; generated infrastructure remains outside service implementation scope. |
-| Parallel agents can overwrite each other or make incompatible assumptions. | Services are isolated by interface contracts, generated base classes, and per-session scopes. |
-| Debugging often depends on human relay: "run this, paste logs, try again." | AI can inspect a running system through runtime tools: list methods, call methods, read state, and observe events. |
-| Completion is conversational. | Completion is gated by validation, build, tests, scope checks, and runtime observation. |
-
----
-
-## Documentation
-
-| Section | Contents |
-|---|---|
-| [Quick Start](Quick-Start) | From zero to running generated service in ~15 minutes |
-| [Installation](Installation) | Homebrew (macOS) and `.deb` (Ubuntu/Debian) install instructions |
-| [AI-Driven Development](AI-Driven-Development) | The SERP development model: scoped agents, generated infrastructure, runtime investigation |
-| [SERP AI Sessions](SERP-AI-Sessions) | Session kinds, agent backends (Claude Code / Codex), MCP tools |
-| [Design Contracts](Design-Contracts) | Durable, approved design blocks — and batch [Implementation Runs](Implementation-Runs) that turn them into spawned sessions across the whole project |
-| [Spec-First Workflow](Spec-First-Workflow) | Human and AI workflow around specs, validation, regeneration, build, and run |
-| [Architecture Language](SerpIDL-Overview) | SerpIDL reference: interfaces, types, service and deployment specs |
-| [Code Generator](Generator-Overview) | `serpgen` commands, workspace layout, regeneration workflow |
-| [Framework Internals](Core-Concepts) | Core concepts, services, methods, properties, transports, testing |
-| [VS Code Plugin](Plugin-Overview) | Extension features, commands, settings |
-| [Examples](serp-demo) | Annotated walkthroughs of demo projects |
-
----
-
-## Example Projects
-
-- **[serp-demo](https://github.com/OleksandrGeronime/serp-demo)** — standalone example project demonstrating a multi-service workspace with generated code, CMake integration, and the full generate → build → run cycle.
-- **[serp-mini-ivi](https://github.com/OleksandrGeronime/serp-mini-ivi)** — an AI-built IVI demonstration project showing SERP service decomposition, generated infrastructure, multiprocess deployment, and runtime debugging. It is a platform showcase, not a production-ready IVI stack.
-- **[serp-vhal](https://github.com/OleksandrGeronime/serp-vhal)** — a SERP-generated VHAL for Android Automotive OS. Bridges SERP vehicle services to the AAOS AIDL VHAL interface so that CarService and AAOS apps receive live vehicle property events from SERP services running on the device.
-
----
+- **[serp-demo](https://github.com/OleksandrGeronime/serp-demo)** — small hand-written examples of individual runtime primitives.
+- **[serp-mini-ivi](https://github.com/OleksandrGeronime/serp-mini-ivi)** — canonical generated IVI workspace and product-target reference.
+- **[serp-vhal](https://github.com/OleksandrGeronime/serp-vhal)** — AAOS VHAL integration built on SERP contracts and generated adapters.
 
 ## License
 
-SERP is licensed under the **Polyform Noncommercial 1.0.0** license. It is free to use for noncommercial purposes. See [LICENSE](https://github.com/OleksandrGeronime/serp/blob/main/LICENSE) for the full terms.
+SERP uses the [Polyform Noncommercial 1.0.0 license](https://github.com/OleksandrGeronime/serp/blob/main/LICENSE). Commercial use requires a separate license.

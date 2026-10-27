@@ -30,18 +30,18 @@ Catches IDL errors, unknown types, and circular dependencies before any code is 
 serpgen generate-workspace -w specs/serp.sidl
 ```
 
-Updates the `gen/` directory: interfaces, base classes, process mains, and adapters. It never overwrites files in `src/`. Safe to run at any time.
+Updates the `<gen_dir>/` directory: interfaces, base classes, process mains, and adapters. It never overwrites files in `src/`. Safe to run at any time.
 
 ### 4. Implement
 
-Edit `src/components/<Group>/<Service>/<Service>Impl.cpp`.
+Edit `src/services/<group>/<Service>/<Service>.cpp`.
 
 Your handler is called by the generated base class. If the handler signature does not match the interface, you get a compile error — the generator enforces the contract at build time.
 
 ### 5. Build
 
 ```bash
-cmake --build build/
+./scripts/build.sh
 ```
 
 Or use the VS Code shortcut: **Ctrl+Option+B**.
@@ -63,9 +63,9 @@ Remove a method → generate → the compiler tells you what to clean up.
 | Rule | Reason |
 |---|---|
 | Specs are the source of truth | When in doubt, update the spec first |
-| Treat `gen/` as build output | Never edit generated files — your changes will be overwritten |
+| Treat `<gen_dir>/` as build output | Never edit generated files — your changes will be overwritten |
 | Keep `src/` clean | Only business logic; no transport or IPC code belongs here |
-| Commit `specs/` and `src/` | `gen/` can be gitignored and regenerated on checkout |
+| Commit `specs/` and `src/` | `<gen_dir>/` can be gitignored and regenerated on checkout |
 
 ---
 
@@ -79,4 +79,4 @@ Remove a method → generate → the compiler tells you what to clean up.
 
 ## Regeneration Is Safe
 
-`serpgen` tracks which files are user-owned. Running generate again will not touch anything under `src/`. The only file that is always overwritten is the generated `main.cpp` — do not put custom code there.
+Ownership is path-based. Running generation again does not overwrite existing product files under `src/` or `tests/`; it may replace the complete configured generated tree. Native product targets additionally replace their `scripts/` operation boundary. Do not put product code in generated process entries or target scripts.

@@ -1,17 +1,15 @@
 # Installation
 
-SERP ships two packages:
+SERP 0.12.5 ships two system packages:
 
 | Package | Contents |
 |---|---|
-| `serp` | Runtime shared libraries. Install on deployment targets that only need to run services, not build them. |
-| `serp-dev` | Headers, CMake config, `serpgen` code generator, test engine, runtime debug adapters. Install on developer machines and CI. |
+| `serp` | Versioned runtime shared libraries. |
+| `serp-dev` | Headers, CMake packages, `serpgen`, test/UI SDK files, runtime tools, and the standalone `serpai` host. Depends on `serp`. |
 
-For development, install `serp-dev`. It includes everything in `serp` plus the build-time tooling.
+Install `serp-dev` on development and CI machines. Runtime-only deployments may install `serp` alone.
 
----
-
-## macOS — Homebrew (Recommended)
+## macOS — Homebrew
 
 ```bash
 brew tap OleksandrGeronime/serp
@@ -19,58 +17,51 @@ brew trust OleksandrGeronime/serp
 brew install OleksandrGeronime/serp/serp-dev
 ```
 
-To install the runtime-only package instead:
+Runtime only:
 
 ```bash
 brew install OleksandrGeronime/serp/serp
 ```
 
-**Upgrade:**
+The tap provides Apple Silicon and Intel archives. Upgrade with:
 
 ```bash
-brew update && brew upgrade OleksandrGeronime/serp/serp-dev
+brew update
+brew upgrade OleksandrGeronime/serp/serp-dev
 ```
 
----
+## Ubuntu / Debian
 
-## Ubuntu / Debian — .deb Package
-
-Download both `.deb` files from the [Releases](https://github.com/OleksandrGeronime/serp/releases) page and install with `dpkg`.
-
-Replace `x.y.z` with the version you want to install:
+Download both amd64 packages from [GitHub Releases](https://github.com/OleksandrGeronime/serp/releases):
 
 ```bash
-VERSION=x.y.z
-
-wget https://github.com/OleksandrGeronime/serp/releases/download/v${VERSION}/serp_${VERSION}_amd64.deb
-wget https://github.com/OleksandrGeronime/serp/releases/download/v${VERSION}/serp-dev_${VERSION}_amd64.deb
-
-sudo dpkg -i serp_${VERSION}_amd64.deb
-sudo dpkg -i serp-dev_${VERSION}_amd64.deb
-```
-
-If `dpkg` reports missing dependencies, resolve them with:
-
-```bash
+VERSION=0.12.5
+wget "https://github.com/OleksandrGeronime/serp/releases/download/v${VERSION}/serp_${VERSION}_amd64.deb"
+wget "https://github.com/OleksandrGeronime/serp/releases/download/v${VERSION}/serp-dev_${VERSION}_amd64.deb"
+sudo dpkg -i "serp_${VERSION}_amd64.deb" "serp-dev_${VERSION}_amd64.deb"
 sudo apt-get install -f
 ```
 
-**Upgrade:** Download the new `.deb` files and re-run `dpkg -i`. The package manager replaces the previous version in place.
-
----
-
-## Verify the Install
+## Verify
 
 ```bash
 serpgen --version
+serpai --version
 ```
 
-This should print the installed version of `serpgen`. If the command is not found, check that the install location is on your `PATH`.
+For CMake consumers:
 
----
+```cmake
+find_package(Serp REQUIRED CONFIG)
+target_link_libraries(my_service PRIVATE Serp::core Serp::logger)
+```
 
-## CMake Integration
+Generated projects normally own their CMake wiring and select the necessary transport/runtime targets automatically.
 
-Once `serp-dev` is installed, SERP exposes a standard CMake package through `find_package(Serp REQUIRED)`.
+## VS Code extension
 
-Most `serpgen`-managed projects do not need hand-written deployment CMake wiring: generated `CMakeLists.txt` files link the correct `Serp::` targets based on the deployment spec. For manual targets, available imported targets, and generated build layout, see [CMake Integration](CMake-Integration).
+Install **SERP** by publisher `OleksandrGeronime` from the VS Code Marketplace. The extension is versioned with the framework but published separately from the Homebrew/`.deb` release pipeline.
+
+## Native target SDKs
+
+The host package does not replace cross-compilation SDKs. Build iOS/Android/AAOS SDK slices from the source tree with the platform scripts documented in [Product Targets](Product-Targets); they install under `~/.serp/sdk/`.

@@ -87,8 +87,8 @@ TEST_F(MyServiceTest, BasicMethod) {
 **Key points:**
 
 - `runner.create<MyService>()` constructs the service on the test event loop, not on a real service thread. The service behaves exactly as it would in production but is driven by the test runner.
-- `runner.initialize()` calls `onInitialize()` on all created services and blocks until they complete.
-- `runner.deinitialize()` calls `onDeinitialize()` on all services and blocks until they complete.
+- `runner.initialize()` drives `onInit(reply)` on all created services and blocks until they complete.
+- `runner.deinitialize()` drives `onDeinit(reply)` on all services and blocks until they complete.
 - `runner.waitFor(reply, timeout)` pumps the event loop until the reply arrives or the timeout expires. If the timeout expires, the test fails with a descriptive message.
 
 ---
@@ -248,7 +248,7 @@ A sequence diagram is a behavioral contract: one trigger (a method call, an inco
 
 ![A generated sequence test's source diagram](https://raw.githubusercontent.com/OleksandrGeronime/serp/main/docs/screenshot-sequence-diagram.png)
 
-For each service, the generator emits, as a sibling tree — not mixed in with your own hand-written tests — under `gen/tests/services/<group>/<service>/`:
+For each service, the generator emits, as a sibling tree — not mixed in with your own hand-written tests — under `<gen_dir>/tests/services/<group>/<service>/`:
 
 - **`<Service>Fixture.hpp`/`.cpp`** — one shared `<Service>Test : public ::testing::Test` fixture: a `serp::TestRunner`, one generated `<Dep>Mock` per `uses:` dependency (each dependency interface's static `create()` factory is overridden to return the mock — that's the dependency-injection point), and the real hand-written `src/` class as the component under test.
 - **one `<trigger>Test.cpp` per sequence file** (e.g. `playTest.cpp`, `nextTest.cpp`) — one or more `TEST_F(<Service>Test, <scenario_name>)` blocks that drive the CUT and assert the **full ordered message sequence** via `TestRunner::expect(...)`, not just the final return value.

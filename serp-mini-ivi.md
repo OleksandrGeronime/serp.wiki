@@ -68,7 +68,7 @@ cd serp-mini-ivi
 
 - **HAL layer → Manager layer → HMI layer**: clean separation; each layer only talks to the one below via generated interfaces
 - **Two HMI frontends** share the exact same backend services via `IHmiGateway`, demonstrating a truly transport-agnostic architecture
-- **Spec-first**: all 15+ services are defined in `specs/`, generated code lives in `gen/`, hand-written logic lives in `src/`
+- **Spec-first**: all services are defined in `specs/`, generated code lives in `build/gen/`, hand-written logic lives in `src/`
 - **Four deployments** from the same service codebase — only the deployment specs differ
 
 ---
@@ -81,7 +81,7 @@ cd serp-mini-ivi
 | `specs/interfaces/` | All service interface contracts |
 | `specs/deployments/` | Four deployment configurations |
 | `src/services/` | Business logic implementations |
-| `gen/` | Generated code (after running `generate.sh`) |
+| `build/gen/` | Generated code (after running `generate.sh`) |
 
 ---
 

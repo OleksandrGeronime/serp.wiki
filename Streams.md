@@ -30,11 +30,11 @@ stream->close();  // triggers the reply callback
 
 ```cpp
 // Service side — receives each write, produces one reply
-void MyServiceImpl::onDataChunk(std::string chunk, StreamContext& ctx) {
+void MyService::onDataChunk(std::string chunk, StreamContext& ctx) {
     buffer_ += chunk;
 }
 
-void MyServiceImpl::onDataStreamClosed(StreamContext& ctx) {
+void MyService::onDataStreamClosed(StreamContext& ctx) {
     ctx.reply(process(buffer_));
 }
 ```
@@ -67,7 +67,7 @@ sub->cancel();
 
 ```cpp
 // Service side — pushes items on its own schedule
-void MyServiceImpl::startStreaming(ServerStream<int> stream) {
+void MyService::startStreaming(ServerStream<int> stream) {
     timer_ = serp::Timer::create(loop_, std::chrono::milliseconds(500), [stream]() mutable {
         if (stream.cancelled()) { return; }
         stream.write(nextValue_++);

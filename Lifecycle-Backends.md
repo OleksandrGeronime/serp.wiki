@@ -21,7 +21,7 @@ domains:
 
 Generates `.service` unit files. The standard choice for modern embedded Linux.
 
-**Generated output** (`gen/deployments/<deployment>/lifecycle/<process>.service`):
+**Generated output** (`<gen_dir>/deployments/<deployment>/lifecycle/<process>.service`):
 
 ```ini
 [Unit]
@@ -45,7 +45,7 @@ Process ordering from `start_after` in the deployment spec is translated to `Aft
 **Installation:**
 
 ```bash
-sudo cp gen/deployments/multiprocess_dbus/lifecycle/*.service /etc/systemd/system/
+sudo cp <gen_dir>/deployments/multiprocess_dbus/lifecycle/*.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now climate_hal_app
 ```
@@ -64,7 +64,7 @@ Generates traditional SysVinit shell scripts under `/etc/init.d/`. No systemd de
 
 Generates `.rc` files for the Android Init system. The Android Init language is the standard process management mechanism on Android and Android Automotive OS.
 
-**Generated output** (`gen/deployments/<deployment>/lifecycle/<process>.rc`):
+**Generated output** (`<gen_dir>/deployments/<deployment>/lifecycle/<process>.rc`):
 
 ```
 service climate_hal_app /opt/myapp/bin/climate_hal_app
